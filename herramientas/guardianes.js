@@ -74,6 +74,8 @@ if (!fs.existsSync(carpeta)) { mal(`VERSION_ACTIVA dice ${activa} pero no existe
     const violaciones = [];
     for (const c of cambios) {
       const v = c.archivo.split('/')[1];
+         // Única excepción: SELLAR una versión = borrar su archivo .en-curso (y nada más).
+      if (c.estado === 'D' && c.archivo === `versiones/${v}/.en-curso`) continue;
       const existiaEnBase = [...enBase].some(f => f.startsWith(`versiones/${v}/`));
       if (existiaEnBase && !fs.existsSync(path.join(C.REPO, 'versiones', v, '.en-curso'))) violaciones.push(`${c.estado} ${c.archivo}`);
     }
