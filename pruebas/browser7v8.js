@@ -214,7 +214,10 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   ok(/^[LMXJVSD]{7}$/.test(dsem), 'letras de la semana', dsem);
   const filas = await page.$$eval('#v-hoy .detalles .fila dt', f => f.map(x => x.textContent));
   ok(filas.join() === 'Día del ciclo,Próxima regla,Ovulación estimada,Ventana fértil,Duración de la regla', 'tabla de detalles completa', filas);
-  ok(await page.$('#v-hoy .banner') !== null && (await txt('#v-hoy .banner')).includes('Aún no has hecho ninguna copia'), 'aviso: aún sin copia de seguridad');
+  // V10: el aviso de «ninguna copia» ya no sale el primer día: la app apunta hoy como inicio de la cuenta y avisa a los 30 días (aviso.js)
+  ok(await page.$('#v-hoy .banner') === null, 'V10 aviso: con datos y sin ninguna copia, todavía NO sale (empieza a contar 30 días)');
+  await page.evaluate(async f => { await BD.setAjuste('avisoCopia', { desde: f, cierres: 0, hasta: null }); }, mas(-31)); await page.reload(); await page.waitForSelector('#v-hoy .anillo'); await esperar(150);
+  ok(await page.$('#v-hoy .banner') !== null && (await txt('#v-hoy .banner')).includes('Aún no has hecho ninguna copia'), 'aviso: aún sin copia de seguridad (pasados 30 días desde que hay datos)');
   await page.screenshot({ path: SHOT + '02-hoy-claro.png' });
   // clic en un día de la tira abre la hoja
   await page.click('#v-hoy .semana .col:nth-child(4) .dia'); await page.waitForSelector('#hoja:not([hidden])'); await page.click('#cerrar'); await page.waitForSelector('#hoja', { state: 'hidden' });
@@ -316,7 +319,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await irAj();
   ok((await h1()) === 'Ajustes', 'Ajustes: título "Ajustes"');
   const filasIdx = await page.$$eval('#v-ajustes .fila-nav .t', t => t.map(x => x.textContent));
-  ok(filasIdx.join() === 'Ciclo,Modos,Personalizar registro,Recordatorios,Informe para el médico,Cómo se calcula,Copia de seguridad,Datos,Acerca de', 'el índice solo lista los nombres de las secciones', filasIdx);
+  ok(filasIdx.join() === 'Ciclo,Modos,Personalizar,Recordatorios,Informe para el médico,Cómo se calcula,Copia de seguridad,Datos,Acerca de', 'el índice solo lista los nombres de las secciones', filasIdx);
   ok((await page.$$('#v-ajustes input')).length === 0 && (await page.$$('#v-ajustes .sw-btn')).length === 0, 'el índice no contiene ajustes sueltos (ni campos ni interruptores)');
   const segs = await page.$$eval('#v-ajustes .seg button', b => b.map(x => x.textContent + ':' + x.getAttribute('aria-pressed')));
   ok(segs.join() === 'Automático:true,Claro:false,Oscuro:false', 'arriba del todo: selector de apariencia (Automático marcado)', segs);
@@ -366,7 +369,8 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await tab('hoy');
   ok((await txt('#v-hoy')).includes('Perimenopausia') && (await txt('#v-hoy')).includes('sofocos (1)'), 'Hoy: tarjeta de perimenopausia con "sofocos (1)"');
   await siembra([...reglaDe(-60), ...reglaDe(-88), ...reglaDe(-116)], { perimenopausia: true });
-  ok(/Llevas \d+ días sin regla/.test(await txt('#v-hoy .anillo-titulo')), 'perimenopausia con ciclos largos: "Llevas N días sin regla"', await txt('#v-hoy .anillo-titulo'));
+  // V10 (decisión de Yan): con retraso el anillo no cuenta días: texto neutro también en perimenopausia
+  ok((await txt('#v-hoy .anillo-titulo')) === 'Esperando tu próxima regla', 'perimenopausia con ciclos largos: «Esperando tu próxima regla» (sin contar días)', await txt('#v-hoy .anillo-titulo'));
   await siembra([...reglaDe(-400)], { perimenopausia: true });
   ok((await txt('#v-hoy')).includes('más de 12 meses sin regla'), '>12 meses sin regla: nota de menopausia');
   // visibilidad: una opción activada sigue visible aunque la ocultes
@@ -454,7 +458,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   console.log('\n--- 9) Personalizar registro');
   await siembra([...cuatroCiclos(), { fecha: hoyF, animo: ['Feliz'], anticonceptivo: ['Condón'] }]);
   await irAj('personalizar');
-  ok((await h1()) === 'Personalizar registro', 'página Personalizar registro');
+  ok((await h1()) === 'Personalizar' && (await page.$$eval('#v-ajustes h2.sec', l => l.map(x => x.textContent))).includes('Personalizar registro'), 'V10: la página se llama «Personalizar» y dentro hay la sección «Personalizar registro»');
   const nomCats = () => page.$$eval('#v-ajustes .lista-pers li > .nombre > span', s => s.map(x => x.textContent.replace(/ ›$/, '')));
   let nc = await nomCats();
   ok(nc.length === 16 && nc[0] === 'Regla' && nc[1] === 'Detalles del sangrado' && nc[15] === 'Notas', '16 categorías en el orden por defecto (Regla … Notas)', nc);
@@ -489,7 +493,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   // opciones de una categoría
   await irAj('personalizar');
   await page.click('[data-ir=personalizar][data-arg=anticonceptivo]'); await esperar(120);
-  ok((await h1()) === 'Anticonceptivo' && (await txt('#v-ajustes .atras')).trim() === '‹ Personalizar registro', 'página de la categoría: título y Atrás con el nombre correcto', await txt('#v-ajustes .atras'));
+  ok((await h1()) === 'Anticonceptivo' && (await txt('#v-ajustes .atras')).trim() === '‹ Personalizar', 'página de la categoría: título y Atrás con el nombre correcto', await txt('#v-ajustes .atras'));
   const opcs = () => page.$$eval('#v-ajustes .lista-pers li > .nombre > span', s => s.map(x => x.textContent.trim()));
   ok((await opcs()).length === 10 && (await opcs())[0] === 'Condón', '10 opciones de anticonceptivo, "Condón" la primera');
   await page.click('[data-ov="Condón"]'); await esperar(150);
@@ -635,9 +639,9 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   console.log('\n--- 12) Copia de seguridad (cifrada y sin cifrar)');
   const datosCopia = [...cuatroCiclos(), { fecha: mas(-2), sexo: ['Protegidas', 'Masturbación'], animo: ['Feliz'], temperatura: 36.5, notas: 'texto secreto de prueba' }];
   const personalCopia = { catsOcultas: ['otros'], opcPropias: { anticonceptivo: ['Parche mensual'] } };
-  await siembra(datosCopia, { cicloManual: 30, lutea: 13, perimenopausia: true, tema: 'oscuro', personal: personalCopia });
+  await siembra(datosCopia, { cicloManual: 30, lutea: 13, perimenopausia: true, tema: 'oscuro', personal: personalCopia, avisoCopia: { desde: mas(-31), cierres: 0, hasta: null } });
   await tab('hoy');
-  ok((await page.$('#v-hoy .banner')) !== null, 'Hoy: aviso de hacer copia (hay datos y ninguna copia)');
+  ok((await page.$('#v-hoy .banner')) !== null, 'Hoy: aviso de hacer copia (hay datos y ninguna copia desde hace 30 días)');
   await page.click('#v-hoy .banner button'); await esperar(150);
   ok((await h1()) === 'Copia de seguridad', 'el aviso lleva DIRECTAMENTE a la página Copia de seguridad');
   ok((await txt('#cp-ultima')).includes('todavía ninguna'), 'última copia: "todavía ninguna"');
@@ -829,11 +833,11 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await siembra(cuatroCiclos());
   await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForSelector('#v-hoy .anillo'); await esperar(500);
   const cache = await page.evaluate(async n => { const ks = await caches.keys(); const c = await caches.open(n); return { ks, urls: (await c.keys()).map(r => new URL(r.url).pathname) }; }, 'emilia-v' + NUM);
-  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/ui.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/aviso.js', '/ovulacion.js', '/ui.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
   ok(cache.ks.join() === 'emilia-v' + NUM, 'solo existe la caché emilia-v' + NUM + ' (las antiguas se borran)', cache.ks);
   ok(esperados.every(u => cache.urls.includes(u)) && cache.urls.length === esperados.length, `la caché contiene los ${esperados.length} archivos de la app`, cache.urls);
   const htmlScripts = await page.$$eval('script[src]', s => s.map(x => '/' + x.getAttribute('src')));
-  ok(htmlScripts.every(u => cache.urls.includes(u)) && htmlScripts.length === 22, 'los 22 <script> del HTML están todos en la caché', htmlScripts);
+  ok(htmlScripts.every(u => cache.urls.includes(u)) && htmlScripts.length === 24, 'los 24 <script> del HTML están todos en la caché', htmlScripts);
   const swTxt = fs.readFileSync(root + '/sw.js', 'utf8');
   const listaSw = [...swTxt.matchAll(/'\.\/([^']*)'/g)].map(m => m[1]);
   ok(new Set(listaSw).size === listaSw.length, 'sw.js: ningún archivo repetido en la lista', listaSw);
