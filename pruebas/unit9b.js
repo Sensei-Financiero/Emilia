@@ -34,7 +34,10 @@ ok(textos.length > 100 && !/ovula|f[eé]rtil|embarazo|concep/i.test(textos), 'si
 
 // cuándo NO se enseña nada
 ok(Fase.de(null) === null && Fase.de(undefined) === null && Fase.de({}) === null && Fase.de('x') === null, 'entradas vacías o raras: null, sin error');
-ok(['sinDatos', 'desactualizado', 'embarazo', 'retraso'].every(e => Fase.de(base({ estado: e })) === null), 'estados sinDatos, desactualizado, embarazo y retraso: no se enseña');
+ok(['sinDatos', 'desactualizado', 'embarazo'].every(e => Fase.de(base({ estado: e })) === null), 'estados sinDatos, desactualizado y embarazo: no se enseña');
+// V10 (decisión de Yan, 12 dic): con retraso la tarjeta SÍ sale, normal y sin alarmar. Antes (V9) no salía.
+const retr = Fase.de(base({ estado: 'retraso', diaCiclo: 32 }));
+ok(retr && retr.titulo === 'Día 32 · fase lútea', 'V10: con retraso sale «Día 32 · fase lútea» como cualquier otro día', retr && retr.titulo);
 ok(Fase.de(base({ nCiclos: 0 })) === null, 'sin ningún ciclo completo (una sola regla anotada): no se enseña');
 ok(Fase.de(base({ nCiclos: 1 })) !== null, 'con 1 ciclo completo ya se enseña (el mínimo es ' + Fase.MIN_CICLOS + ')');
 ok(Fase.de(base({ nCiclos: 0, explicacion: { fuenteCiclo: 'manual' } })) !== null, 'con el ciclo puesto a mano en Ajustes también se enseña');
