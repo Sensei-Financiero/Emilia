@@ -56,11 +56,17 @@ jobs:
     name: Humo en WebKit (experimental)
     runs-on: ubuntu-latest
     continue-on-error: true
+    # Tope de 7 minutos (normalmente tarda menos de 1). El 14 dic se quedó más de 30 min colgado
+    # instalando WebKit y Publicar esperó todo ese tiempo. Si pasa de nuevo, se corta solo.
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v7
       - name: Instalar herramientas de prueba (solo desarrollo)
         run: npm ci --prefix pruebas
       - name: Instalar WebKit
+        # Corte propio de este paso (el que se colgó): un paso que se pasa de tiempo cuenta como fallo normal
+        # y «continue-on-error» lo perdona, así que Publicar sigue adelante sin esperar.
+        timeout-minutes: 5
         working-directory: pruebas
         run: npx playwright install --with-deps webkit
       - name: Prueba de humo
