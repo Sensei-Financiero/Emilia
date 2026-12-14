@@ -88,5 +88,40 @@ if (!fs.existsSync(carpeta)) { mal(`VERSION_ACTIVA dice ${activa} pero no existe
   }
 }
 
+// ───────── 4. LA WEB DE LA GUÍA (carpeta web/): misma filosofía de privacidad que la app ─────────
+// La guía de instalación vive aparte de la app y de las versiones. No se publica en GitHub Pages, pero se puede copiar a cualquier
+// servidor, así que sus reglas son estrictas: nada de otros dominios, ni cookies, ni scripts "en línea" (el candado CSP los bloquearía).
+{
+  const web = path.join(C.REPO, 'web');
+  if (!fs.existsSync(web)) console.log('ℹ️  (no hay carpeta web/: se omiten las reglas de la guía)');
+  else {
+    const archivos = fs.readdirSync(web, { withFileTypes: true }).filter(d => d.isFile()).map(d => d.name);
+    const texto = archivos.filter(f => /\.(html|css|js|svg)$/.test(f));
+    // Las únicas direcciones que pueden aparecer: los dos enlaces a Emilia (que solo se abren si la persona toca) y el espacio de nombres del SVG
+    const urlsOk = [/^https:\/\/sensei-rpg\.github\.io\/Emilia\/?$/, /^https:\/\/github\.com\/Sensei-RPG\/Emilia$/, /^http:\/\/www\.w3\.org\/2000\/svg$/];
+    const prohibidos = [/XMLHttpRequest/, /sendBeacon/, /\bWebSocket\b/, /\bEventSource\b/, /importScripts\s*\(/, /\bfetch\s*\(/, /document\.cookie/, /\beval\s*\(/, /new\s+Function\s*\(/, /@import/i, /\bindexedDB\b/];
+    const problemas = [];
+    for (const f of texto) {
+      const t = leer(path.join(web, f));
+      for (const re of prohibidos) if (re.test(t)) problemas.push(`${f}: usa ${re}`);
+      for (const m of t.matchAll(/https?:\/\/[^\s'"`<>)]+/g)) if (!urlsOk.some(re => re.test(m[0].replace(/[.,;]+$/, '')))) problemas.push(`${f}: contiene la dirección ${m[0]}`);
+      for (const m of t.matchAll(/\b(?:src|href)\s*=\s*["']\/\//gi)) problemas.push(`${f}: enlace que empieza por // (${m[0]})`);
+      for (const m of t.matchAll(/localStorage\.\w+\(\s*([^)]*)\)/g)) if (!/^(CLAVE|'emilia-guia-tema')\s*(,.*)?$/.test(m[1].trim())) problemas.push(`${f}: localStorage con una clave inesperada (${m[1].trim()})`);
+    }
+    const html = leer(path.join(web, 'index.html'));
+    if (/<script(?![^>]*\ssrc=)[^>]*>/i.test(html)) problemas.push('index.html: tiene un <script> en línea (el candado CSP lo bloquea)');
+    if (/<style[\s>]/i.test(html)) problemas.push('index.html: tiene un <style> en línea (el candado CSP lo bloquea)');
+    if (/\sstyle\s*=/i.test(html)) problemas.push('index.html: tiene un atributo style="" en línea (el candado CSP lo bloquea)');
+    if (/\son[a-z]+\s*=\s*["']/i.test(html)) problemas.push('index.html: tiene un manejador de eventos en línea (onclick=...)');
+    const csp = (html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]*)"/) || [])[1] || '';
+    for (const d of ["default-src 'none'", "connect-src 'none'", "script-src 'self'", "form-action 'none'"]) if (!csp.includes(d)) problemas.push(`index.html: al candado CSP le falta ${d}`);
+    // todo lo que enlaza o carga la página (rutas relativas) tiene que existir
+    for (const m of html.matchAll(/\b(?:src|href)="([^"#:]+)"/g)) if (!fs.existsSync(path.join(web, m[1]))) problemas.push(`index.html: apunta a ${m[1]} y no existe en web/`);
+    problemas.length ? mal('GUÍA WEB (web/):\n     ' + problemas.join('\n     ')) : bien(`guía web: ${texto.length} archivos sin conexiones a otros sitios, sin cookies, sin código en línea y con el candado CSP puesto`);
+    const rarosWeb = archivos.filter(f => !/\.(html|css|js|svg|md|txt)$/.test(f));
+    rarosWeb.length ? mal('GUÍA WEB: archivos de tipo inesperado en web/ (¿imágenes, copias?): ' + rarosWeb.join(', ')) : bien('guía web: solo hay archivos de texto');
+  }
+}
+
 console.log(rojos ? `\n❌ ${rojos} guardián(es) en rojo` : '\n✅ Todos los guardianes en verde');
 process.exit(rojos ? 1 : 0);
