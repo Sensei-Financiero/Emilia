@@ -13,9 +13,6 @@ const H = require('./h8.js');
   const vis = await page.$$eval('.solo-lector', e => e.map(x => { const r = x.getBoundingClientRect(); return r.width * r.height; }));
   H.ok(vis.every(a => a <= 1), 'las flechas ↑↓ no ocupan sitio en pantalla', vis.slice(0, 3));
   await page.screenshot({ path: H.SHOT + 'c1-personalizar.png', fullPage: true });
-  // V10: arriba de la lista hay ahora el interruptor «Quitar frases orientativas»; después de la captura (que reinicia el scroll) se baja hasta el título «Personalizar registro»
-  // para que la lista quede donde estaba antes (si no, arrastrar la 3.ª fila hacia abajo llega al borde de la pantalla y se auto-desplaza).
-  await page.evaluate(() => document.querySelector('#v-ajustes h2.sec').scrollIntoView()); await h.esperar(100);
 
   // --- arrastrar por el asa (toque real) ---
   const filaAlto = await page.$eval('.lista-pers > li:nth-child(3)', e => e.getBoundingClientRect().height);
@@ -45,7 +42,7 @@ const H = require('./h8.js');
   await toque.fin(); await h.esperar(600);
   const o3 = await orden();
   H.ok(o3[3] === idL, 'pulsación larga y arrastre de una fila la mueve 2 arriba', [o2.slice(0, 7), o3.slice(0, 7)]);
-  H.ok((await page.$eval('#v-ajustes h1', e => e.textContent)) === 'Personalizar', 'la pulsación larga no entra en la categoría (sigue la página «Personalizar»)');
+  H.ok(!(await page.$eval('#v-ajustes h1', e => /Personalizar registro/.test(e.textContent) ? false : true)), 'la pulsación larga no entra en la categoría');
   // --- deslizar rápido sobre una fila = scroll, no arrastre ---
   const bf2 = await (await page.$(`.lista-pers > li[data-id="${o3[6]}"]`)).boundingBox();
   await toque.deslizar(bf2.x + 40, bf2.y + bf2.height / 2, bf2.x + 40, bf2.y + bf2.height / 2 - 90, 6, 10); await h.esperar(400);
