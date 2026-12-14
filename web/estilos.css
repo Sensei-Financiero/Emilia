@@ -86,7 +86,7 @@ html:not(.js) .solo-js { display: none !important; }
 .marca svg { width: 2.15rem; height: 2.15rem; border-radius: .6rem; box-shadow: 0 4px 12px -4px rgba(194,57,95,.55); }
 .marca small { font: 600 .8rem/1 var(--fuente); color: var(--mut); letter-spacing: 0; margin-left: .1rem; }
 .menu { display: flex; gap: .25rem; margin-left: auto; align-items: center; }
-.menu a { color: var(--mut); text-decoration: none; font-weight: 600; font-size: .95rem; padding: .55rem .8rem; border-radius: 999px; }
+.menu a { color: var(--mut); text-decoration: none; font-weight: 600; font-size: .95rem; padding: .55rem .8rem; min-height: 2.75rem; display: inline-flex; align-items: center; border-radius: 999px; }
 .menu a:hover { background: var(--pre); color: var(--ink); }
 .btn-tema { appearance: none; border: 1px solid var(--line); background: var(--hoja); color: var(--ink); width: 2.75rem; height: 2.75rem; border-radius: 999px;
             display: grid; place-items: center; cursor: pointer; margin-left: .25rem; }
@@ -376,7 +376,7 @@ html:not(.js) .instalador__movil, html:not(.js) .riel, html:not(.js) .nav-pasos 
 .pie-web .marca { font-size: 1.5rem; } .pie-web .marca svg { width: 2.6rem; height: 2.6rem; }
 .pie-web__lema { margin-top: .9rem; color: var(--mut); max-width: 24rem; font-size: 1rem; }
 .pie-web nav ul { list-style: none; display: grid; gap: .4rem; padding: 0; margin: 0; }
-.pie-web nav a { display: inline-flex; padding: .35rem 0; color: var(--ink); font-weight: 650; text-decoration: none; min-height: 2.5rem; align-items: center; gap: .45rem; }
+.pie-web nav a { display: inline-flex; padding: .35rem 0; color: var(--ink); font-weight: 650; text-decoration: none; min-height: 2.75rem; align-items: center; gap: .45rem; }
 .pie-web nav a:hover { color: var(--acc); text-decoration: underline; }
 .pie-web nav .ico { width: 1.05em; height: 1.05em; }
 .pie-web .legal { margin-top: 2.2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: .6rem; font-size: .92rem; color: var(--mut); max-width: 52rem; }
