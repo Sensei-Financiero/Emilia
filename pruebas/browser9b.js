@@ -50,7 +50,9 @@ const H = require('./h8.js');
   await h.siembra(H.reglaDe(-10));
   H.ok(!(await card()), 'con una sola regla anotada (aún sin ciclo completo): no aparece');
   await h.siembra(reglas(-119, -91, -63, -35));
-  H.ok(!(await card()) && /Retraso/.test(await page.$eval('#v-hoy .anillo-titulo', e => e.textContent)), 'con retraso: no aparece (el anillo ya explica el retraso)');
+  // V10 (decisión de Yan): con retraso la tarjeta SÍ sale, normal, y el anillo usa texto neutro (sin «Retraso de N días»)
+  const tAnillo = await page.$eval('#v-hoy .anillo-titulo', e => e.textContent);
+  H.ok((await titulo()) === 'Día 36 · fase lútea' && !/Retraso|\d+ días?/.test(tAnillo) && tAnillo === 'Esperando tu próxima regla', 'V10 con retraso: la tarjeta sale («Día 36 · fase lútea») y el anillo dice «Esperando tu próxima regla»', [await titulo(), tAnillo]);
   await h.siembra(reglas(-105, -77, -49, -21), { embarazo: { fur: H.mas(-60) } });
   H.ok(!(await card()), 'en modo embarazo: no aparece');
   await h.siembra(reglas(-700, -672));
@@ -70,11 +72,19 @@ const H = require('./h8.js');
   await h.siembra(reglas(-105, -77, -49, -21));
   for (const esquema of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: esquema }); await esperar(150);
+    // V10: la tarjeta tiene un fondo en degradado (background-image), así que background-color ya no sirve. Se leen los tres
+    // colores del degradado (centro y los dos extremos) con un elemento de prueba que hereda las variables de la tarjeta,
+    // y se mide el contraste contra el PEOR de los tres.
     const r = await page.$eval('#v-hoy .tarjeta-fase', e => {
-      const cs = getComputedStyle(e), h3 = getComputedStyle(e.querySelector('h3')), p = getComputedStyle(e.querySelector('p')), q = getComputedStyle(e.querySelector('p.peq'));
-      const lum = c => { const m = c.match(/\d+(\.\d+)?/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+      const h3 = getComputedStyle(e.querySelector('h3')), p = getComputedStyle(e.querySelector('p')), q = getComputedStyle(e.querySelector('p.peq'));
+      const sonda = document.createElement('i'); e.appendChild(sonda);
+      const fondos = ['--fondo', '--borde-ini', '--borde-fin'].map(v => { sonda.style.backgroundColor = `var(${v})`; return getComputedStyle(sonda).backgroundColor; });
+      sonda.remove();
+      const nums = c => { const m = c.match(/-?\d*\.?\d+(?:e-?\d+)?/g).map(Number).slice(0, 3); return /^color\(/.test(c) ? m.map(v => v * 255) : m; };   // «color(srgb 0.9 0.8 0.8)» o «rgb(230, 200, 200)»
+      const lum = c => { const m = nums(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
       const contraste = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-      return { fondo: cs.backgroundColor, h3: contraste(h3.color, cs.backgroundColor), p: contraste(p.color, cs.backgroundColor), peq: contraste(q.color, cs.backgroundColor), tam: parseFloat(q.fontSize) };
+      const peor = col => Math.min(...fondos.map(f => contraste(col, f)));
+      return { fondos, h3: peor(h3.color), p: peor(p.color), peq: peor(q.color), tam: parseFloat(q.fontSize) };
     });
     H.ok(r.h3 >= 4.5 && r.p >= 4.5 && r.peq >= 4.5 && r.tam >= 14, `modo ${esquema === 'dark' ? 'oscuro' : 'claro'}: contraste del texto ≥ 4,5:1 y letra pequeña ≥ 14 px`, r);
     await page.screenshot({ path: H.SHOT + `92-hoy-fase-${esquema}.png`, fullPage: true });
