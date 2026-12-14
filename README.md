@@ -11,6 +11,7 @@ Web publicada: https://sensei-rpg.github.io/Emilia/
 | --- | --- |
 | `versiones/V8/`, `versiones/V9/`… | Una carpeta por versión de la app. **Las versiones ya publicadas no se tocan nunca**: si algo sale mal se vuelve a la anterior. |
 | `VERSION_ACTIVA` | Un archivo con una sola palabra (`V8`). Es la versión que se publica en la web. Cambiar de versión = cambiar esa palabra. |
+| `web/` | La **guía de instalación**: una web aparte (solo HTML, CSS y JS puros) que lleva paso a paso a instalar Emilia en el iPhone. No es la app ni se publica con ella; ver `web/LEEME.md`. |
 | `pruebas/` | Pruebas automáticas (solo desarrollo, no se publican). `node pruebas/ejecutar.js` las lanza todas. |
 | `herramientas/` | Los guardianes (privacidad, coherencia, versiones antiguas) y los scripts de publicación. |
 | `.github/workflows/` | Las dos recetas de los robots de GitHub: **Pruebas** y **Publicar**. |

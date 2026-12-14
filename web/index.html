@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Candado de privacidad: esta página SOLO puede cargar sus propios archivos. No puede hablar con ningún otro servidor,
+     ni siquiera por error: el navegador lo bloquearía. (connect-src 'none' = ni una sola petición de datos.) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Instala Emilia en tu iPhone · Guía paso a paso</title>
+<meta name="description" content="Instala Emilia, el seguimiento del ciclo privado y gratuito, en la pantalla de inicio de tu iPhone en cinco pasos. Sin cuenta, sin rastreadores y sin que ningún dato salga de tu teléfono.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fdf2f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1217" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Instala Emilia en tu iPhone">
+<meta property="og:description" content="El seguimiento del ciclo que se queda en tu teléfono. Gratis, sin cuenta y sin rastreadores. Guía paso a paso.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<script src="tema.js"></script>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<!-- Dibujos reutilizables (logo e iconos). Son una "paleta" de la que se copia con <use>. -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="g-fondo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a85"/><stop offset=".45" stop-color="#e83e9c"/><stop offset="1" stop-color="#b255f2"/></linearGradient>
+    <linearGradient id="g-ala1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd0e6"/><stop offset="1" stop-color="#fff4f9"/></linearGradient>
+    <linearGradient id="g-ala2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff8cc6"/><stop offset="1" stop-color="#ffc4e0"/></linearGradient>
+    <linearGradient id="g-ala3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff63b3"/><stop offset="1" stop-color="#ffa6d2"/></linearGradient>
+  </defs>
+  <symbol id="logo" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="112" fill="url(#g-fondo)"/>
+    <path fill="url(#g-ala3)" d="M104 412C140 346 214 298 292 318c30 8 46 16 58 24-22 26-60 36-98 32-52-6-100 6-148 38z"/>
+    <path fill="url(#g-ala2)" d="M128 372c36-64 118-118 214-110 36 3 56 0 73-8-4 34-30 58-70 64-64 10-118 12-217 54z"/>
+    <path fill="url(#g-ala1)" d="M100 412C108 296 190 168 326 122c46-16 84-38 106-58 12 44 2 92-36 124-70 60-150 76-224 170-22 28-48 44-72 54z"/>
+    <path fill="#fff" d="M178 126l11 32 32 11-32 11-11 32-11-32-32-11 32-11z"/>
+    <path fill="#fff" opacity=".85" d="M124 200l6 17 17 6-17 6-6 17-6-17-17-6 17-6z"/>
+  </symbol>
+  <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M12 15V3.5m0 0L8.2 7.3M12 3.5l3.8 3.8M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 10.5h-1"/></symbol>
+  <symbol id="i-puntos" viewBox="0 0 24 24"><g class="puntos"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></g></symbol>
+  <symbol id="i-anadir" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.2v7.6M8.2 12h7.6"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-movil" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-sin-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/><path d="M4 4l16 16"/></symbol>
+  <symbol id="i-sin-ojo" viewBox="0 0 24 24"><path d="M3 12s3.5-6.5 9-6.5 9 6.5 9 6.5-3.5 6.5-9 6.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/></symbol>
+  <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-avion" viewBox="0 0 24 24"><path d="M10.3 3.6v6.2L3 14.2v2.1l7.3-2.2v3.9l-2 1.5v1.4l3.7-1 3.7 1v-1.4l-2-1.5v-3.9l7.3 2.2v-2.1l-7.3-4.4V3.6a1.7 1.7 0 0 0-3.4 0z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M12 4.5v15m0 0l-6-6m6 6l6-6"/></symbol>
+  <symbol id="i-derecha" viewBox="0 0 24 24"><path d="M4.5 12h15m0 0l-6-6m6 6l-6 6"/></symbol>
+  <symbol id="i-izquierda" viewBox="0 0 24 24"><path d="M19.5 12h-15m0 0l6-6m-6 6l6 6"/></symbol>
+  <symbol id="i-chev-izq" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-chev-der" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-chev-abajo" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5l-9 9M17.5 14v4.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18.5V8a1.5 1.5 0 0 1 1.5-1.5H10"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.6"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-codigo" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+  <symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 5 4.5v14c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-14c-3 0-5.5.5-7 2zM12 6.5v14"/></symbol>
+  <symbol id="i-pestanas" viewBox="0 0 24 24"><rect x="8" y="3.5" width="12.5" height="12.5" rx="2.8"/><path d="M5.5 8h-.3a1.7 1.7 0 0 0-1.7 1.7v9.1a1.7 1.7 0 0 0 1.7 1.7h9.1a1.7 1.7 0 0 0 1.7-1.7v-.3"/></symbol>
+</svg>
+
+<div class="progreso-lectura" aria-hidden="true"></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="contenedor barra__fila">
+    <a class="marca" href="#inicio" aria-label="Emilia, ir al principio">
+      <svg aria-hidden="true"><use href="#logo"/></svg>
+      <span>Emilia</span><small>guía de instalación</small>
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="#privacidad">Privacidad</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#despues">Después</a>
+      <a href="#dudas">Dudas</a>
+    </nav>
+    <button class="btn-tema solo-js" type="button" id="btn-tema" aria-label="Tema de color: automático (el de tu dispositivo)">
+      <svg class="ico t-auto" aria-hidden="true"><use href="#i-auto"/></svg>
+      <svg class="ico t-claro" aria-hidden="true"><use href="#i-sol"/></svg>
+      <svg class="ico t-oscuro" aria-hidden="true"><use href="#i-luna"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="contenido">
+
+<!-- ======================= PORTADA ======================= -->
+<section class="portada" id="inicio" aria-labelledby="titulo-portada">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="contenedor portada__rejilla">
+    <div class="portada__texto">
+      <p class="sobretitulo revela"><svg aria-hidden="true"><use href="#logo"/></svg>Guía de instalación · iPhone</p>
+      <h1 id="titulo-portada" class="revela">Tu ciclo es tuyo.<br><span class="grad">Y se queda en tu iPhone.</span></h1>
+      <p class="entradilla revela">Emilia es un seguimiento de la regla y del ciclo sin cuenta, sin nube y sin nadie al otro lado. Es gratis y no vende nada. Esta guía te la instala en un minuto, paso a paso.</p>
+      <div class="portada__botones revela">
+        <a class="btn btn--primario" href="#instalar">Instalar en mi iPhone <svg class="ico" aria-hidden="true"><use href="#i-abajo"/></svg></a>
+        <a class="btn btn--suave" href="https://sensei-rpg.github.io/Emilia/" target="_blank" rel="noopener noreferrer">Abrir Emilia <svg class="ico" aria-hidden="true"><use href="#i-externo"/></svg></a>
+      </div>
+      <ul class="garantias revela" aria-label="En resumen">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Gratis</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sin cuenta</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Sin anuncios</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Funciona sin conexión</li>
+      </ul>
+      <p class="nota-dispositivo solo-escritorio revela">Estás en un ordenador: puedes seguir la guía aquí y hacer la instalación en el iPhone. Más abajo hay un código QR para abrir Emilia con su cámara.</p>
+      <p class="nota-dispositivo solo-otro-ios revela">Parece que no estás en Safari. La instalación está pensada y probada con <strong>Safari</strong>: copia el enlace de Emilia y ábrelo allí.</p>
+    </div>
+
+    <div class="portada__visual revela" id="visual-portada">
+      <span class="chip-flota c1"><svg class="ico" aria-hidden="true"><use href="#i-movil"/></svg>Solo en tu iPhone</span>
+      <span class="chip-flota c2"><svg class="ico" aria-hidden="true"><use href="#i-sin-usuario"/></svg>Sin cuenta</span>
+      <span class="chip-flota c3"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>Copia cifrada</span>
+      <div class="movil" id="movil-portada" aria-hidden="true">
+        <div class="movil__pantalla">
+          <div class="isla"></div>
+          <div class="estado"><span>9:41</span><span class="der"><span class="senal"><i></i><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+          <div class="pag">
+            <h4>Hoy</h4>
+            <div class="anillo">
+              <svg viewBox="0 0 100 100">
+                <g transform="rotate(-90 50 50)">
+                  <circle class="pista" cx="50" cy="50" r="42" pathLength="100"/>
+                  <circle class="arco a-regla" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="17 100" stroke-dashoffset="0"/>
+                  <circle class="arco a-fert" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="14 100" stroke-dashoffset="-45"/>
+                  <circle class="arco a-ovu" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="2.5 100" stroke-dashoffset="-56"/>
+                </g>
+                <circle class="hoy" cx="50" cy="92" r="4.6"/>
+              </svg>
+              <div class="centro"><span>Día</span><b>14</b><span>fase folicular</span><em>Próxima regla: entre el 8 y el 10</em></div>
+            </div>
+            <div class="b1">Mi regla empezó hoy</div>
+            <div class="b2">Anotar mi día</div>
+            <div class="semana">
+              <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              <b>11</b><b>12</b><b>13</b><b class="hoy">14</b><b>15</b><b>16</b><b>17</b>
+            </div>
+            <div class="tarjeta-fase"><b>Día 14 · fase folicular</b><span>Tras la regla, la energía suele ir subiendo poco a poco. Cada cuerpo es distinto.</span></div>
+          </div>
+          <div class="pestanas"><div><i></i>Hoy</div><div><i></i>Calendario</div><div><i></i>Análisis</div><div><i></i>Ajustes</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PRIVACIDAD ======================= -->
+<section class="seccion seccion--hoja" id="privacidad" aria-labelledby="titulo-privacidad">
+  <div class="contenedor">
+    <div class="cabecera-seccion revela">
+      <span class="etiqueta">El trato</span>
+      <h2 id="titulo-privacidad">No te pedimos que confíes. Te dejamos comprobarlo.</h2>
+      <p>La mayoría de las apps de ciclo viven de lo que saben de ti. Emilia está hecha al revés: cuanto menos sepamos, mejor.</p>
+    </div>
+    <ul class="pilares">
+      <li class="pilar revela">
+        <div class="pilar__ico"><svg class="ico" aria-hidden="true"><use href="#i-movil"/></svg></div>
+        <h3>Todo se queda en tu iPhone</h3>
+        <p>Lo que anotas se guarda en la memoria del propio teléfono. Emilia no envía nada a ninguna parte: no tiene adónde.</p>
+      </li>
+      <li class="pilar revela">
+        <div class="pilar__ico"><svg class="ico" aria-hidden="true"><use href="#i-sin-usuario"/></svg></div>
+        <h3>Sin cuenta ni datos personales</h3>
+        <p>Ni nombre, ni correo, ni teléfono. Ni para instalarla ni para usarla.</p>
+      </li>
+      <li class="pilar revela">
+        <div class="pilar__ico"><svg class="ico" aria-hidden="true"><use href="#i-sin-ojo"/></svg></div>
+        <h3>Sin rastreadores ni anuncios</h3>
+        <p>Ni analíticas ni publicidad ni recursos de terceros. Un robot comprueba en cada cambio que la app solo carga sus propios archivos.</p>
+      </li>
+      <li class="pilar revela">
+        <div class="pilar__ico"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg></div>
+        <h3>Copia cifrada, solo tuya</h3>
+        <p>Si guardas una copia, se cifra con una contraseña que solo sabes tú (AES-256). Si la olvidas, nadie podrá abrirla; nosotros tampoco.</p>
+      </li>
+    </ul>
+
+    <div class="prueba revela">
+      <h3><svg class="ico" aria-hidden="true"><use href="#i-avion"/></svg>La prueba del modo avión</h3>
+      <p>Una app que no envía nada funciona igual sin internet. No tienes que fiarte de esta página: compruébalo tú.</p>
+      <ol>
+        <li><b>Instala Emilia</b> con los pasos de más abajo y ábrela una vez con conexión.</li>
+        <li><b>Activa el modo avión.</b> Desliza desde la esquina superior derecha para abrir el Centro de control y toca el avión.</li>
+        <li><b>Abre Emilia y anota un día.</b> Todo funciona igual, porque todo está dentro de tu iPhone.</li>
+      </ol>
+      <p class="pie">¿Sabes leer código? También puedes mirar cómo está hecha: es de código abierto y no usa librerías de terceros. <a href="https://github.com/Sensei-RPG/Emilia" target="_blank" rel="noopener noreferrer">Ver el código en GitHub</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INSTALAR ======================= -->
+<section class="seccion" id="instalar" aria-labelledby="titulo-instalar">
+  <div class="contenedor">
+    <div class="cabecera-seccion revela">
+      <span class="etiqueta">Instalación</span>
+      <h2 id="titulo-instalar">Instálala en 5 pasos</h2>
+      <p>Dura un minuto y necesitas <strong>Safari</strong>. Emilia no está en la App Store: es una web instalable, así que no hay cuenta de Apple ni descarga pesada. Las pantallas de abajo son dibujos; la tuya puede verse algo distinta según tu versión de iOS.</p>
+    </div>
+
+    <div class="instalador revela" id="instalador">
+      <div class="selector-ios solo-js">
+        <span id="etq-ios">Mi iPhone tiene…</span>
+        <div class="seg" role="group" aria-labelledby="etq-ios">
+          <button type="button" data-ios="26" aria-pressed="true">iOS 26 o posterior</button>
+          <button type="button" data-ios="18" aria-pressed="false">iOS 18 o anterior</button>
+        </div>
+        <p class="ayuda-ios">¿No lo sabes? Mira en <b>Ajustes › General › Información › Versión de iOS</b>. Si tu iPhone es reciente, te vale la primera.</p>
+      </div>
+
+      <ol class="riel solo-js" id="riel" aria-label="Pasos"></ol>
+      <p class="solo-lector" id="anuncio" aria-live="polite"></p>
+
+      <div class="instalador__cuerpo">
+        <div class="instalador__texto">
+          <ol class="pasos" id="pasos">
+            <li class="paso activo" id="paso-1" data-titulo="Abrir">
+              <span class="paso__num">Paso 1 de 5</span>
+              <h3>Abre Emilia en Safari</h3>
+              <p>Toca el botón. Se abre en <strong>otra pestaña</strong>, así esta guía sigue aquí esperándote. Tiene que ser Safari, el navegador de la brújula azul.</p>
+              <div class="paso__acciones">
+                <a class="btn btn--primario" href="https://sensei-rpg.github.io/Emilia/" target="_blank" rel="noopener noreferrer">Abrir Emilia <svg class="ico" aria-hidden="true"><use href="#i-externo"/></svg></a>
+                <button class="btn btn--suave solo-js" type="button" data-copiar="https://sensei-rpg.github.io/Emilia/"><svg class="ico" aria-hidden="true"><use href="#i-copiar"/></svg>Copiar enlace</button>
+              </div>
+              <p class="estado-copia solo-js" role="status" data-estado-copia></p>
+              <div class="qr-tarjeta solo-escritorio">
+                <svg class="qr" viewBox="0 0 39 39" role="img" aria-labelledby="qr-t" xmlns="http://www.w3.org/2000/svg"><title id="qr-t">Código QR que abre https://sensei-rpg.github.io/Emilia/</title><rect width="39" height="39" rx="2" fill="#fff"/><g fill="#2b0f1b"><path stroke-linejoin="round" stroke-width="0.16" stroke="#2b0f1b" d="M11.08 3.08h1.84v0.84h-1.84zM14.08 3.08h2.84v0.84h-2.84zM18.08 3.08h2.84v0.84h-2.84zM22.08 3.08h0.84v0.84h-0.84zM24.08 3.08h2.84v0.84h-2.84zM16.08 4.08h0.84v0.84h-0.84zM19.08 4.08h0.84v0.84h-0.84zM21.08 4.08h0.84v0.84h-0.84zM23.08 4.08h0.84v0.84h-0.84zM26.08 4.08h1.84v0.84h-1.84zM11.08 5.08h2.84v0.84h-2.84zM18.08 5.08h0.84v0.84h-0.84zM21.08 5.08h0.84v0.84h-0.84zM24.08 5.08h2.84v0.84h-2.84zM11.08 6.08h0.84v0.84h-0.84zM13.08 6.08h2.84v0.84h-2.84zM19.08 6.08h2.84v0.84h-2.84zM23.08 6.08h3.84v0.84h-3.84zM12.08 7.08h0.84v0.84h-0.84zM16.08 7.08h0.84v0.84h-0.84zM18.08 7.08h1.84v0.84h-1.84zM21.08 7.08h3.84v0.84h-3.84zM27.08 7.08h0.84v0.84h-0.84zM11.08 8.08h1.84v0.84h-1.84zM16.08 8.08h0.84v0.84h-0.84zM18.08 8.08h0.84v0.84h-0.84zM21.08 8.08h1.84v0.84h-1.84zM24.08 8.08h0.84v0.84h-0.84zM27.08 8.08h0.84v0.84h-0.84zM11.08 9.08h0.84v0.84h-0.84zM13.08 9.08h0.84v0.84h-0.84zM15.08 9.08h0.84v0.84h-0.84zM17.08 9.08h0.84v0.84h-0.84zM19.08 9.08h0.84v0.84h-0.84zM21.08 9.08h0.84v0.84h-0.84zM23.08 9.08h0.84v0.84h-0.84zM25.08 9.08h0.84v0.84h-0.84zM27.08 9.08h0.84v0.84h-0.84zM11.08 10.08h0.84v0.84h-0.84zM13.08 10.08h0.84v0.84h-0.84zM15.08 10.08h2.84v0.84h-2.84zM20.08 10.08h0.84v0.84h-0.84zM24.08 10.08h0.84v0.84h-0.84zM27.08 10.08h0.84v0.84h-0.84zM4.08 11.08h0.84v0.84h-0.84zM6.08 11.08h0.84v0.84h-0.84zM8.08 11.08h3.84v0.84h-3.84zM14.08 11.08h1.84v0.84h-1.84zM19.08 11.08h0.84v0.84h-0.84zM24.08 11.08h1.84v0.84h-1.84zM27.08 11.08h3.84v0.84h-3.84zM32.08 11.08h1.84v0.84h-1.84zM35.08 11.08h0.84v0.84h-0.84zM3.08 12.08h0.84v0.84h-0.84zM6.08 12.08h1.84v0.84h-1.84zM14.08 12.08h0.84v0.84h-0.84zM17.08 12.08h3.84v0.84h-3.84zM23.08 12.08h1.84v0.84h-1.84zM27.08 12.08h3.84v0.84h-3.84zM34.08 12.08h1.84v0.84h-1.84zM3.08 13.08h0.84v0.84h-0.84zM5.08 13.08h1.84v0.84h-1.84zM9.08 13.08h1.84v0.84h-1.84zM12.08 13.08h4.84v0.84h-4.84zM18.08 13.08h0.84v0.84h-0.84zM21.08 13.08h1.84v0.84h-1.84zM30.08 13.08h1.84v0.84h-1.84zM33.08 13.08h2.84v0.84h-2.84zM4.08 14.08h0.84v0.84h-0.84zM7.08 14.08h1.84v0.84h-1.84zM10.08 14.08h0.84v0.84h-0.84zM13.08 14.08h1.84v0.84h-1.84zM16.08 14.08h0.84v0.84h-0.84zM18.08 14.08h1.84v0.84h-1.84zM21.08 14.08h0.84v0.84h-0.84zM24.08 14.08h2.84v0.84h-2.84zM29.08 14.08h0.84v0.84h-0.84zM31.08 14.08h1.84v0.84h-1.84zM34.08 14.08h0.84v0.84h-0.84zM3.08 15.08h0.84v0.84h-0.84zM6.08 15.08h0.84v0.84h-0.84zM9.08 15.08h0.84v0.84h-0.84zM12.08 15.08h0.84v0.84h-0.84zM14.08 15.08h1.84v0.84h-1.84zM17.08 15.08h0.84v0.84h-0.84zM21.08 15.08h0.84v0.84h-0.84zM23.08 15.08h0.84v0.84h-0.84zM25.08 15.08h0.84v0.84h-0.84zM27.08 15.08h2.84v0.84h-2.84zM32.08 15.08h0.84v0.84h-0.84zM35.08 15.08h0.84v0.84h-0.84zM3.08 16.08h1.84v0.84h-1.84zM6.08 16.08h1.84v0.84h-1.84zM11.08 16.08h0.84v0.84h-0.84zM14.08 16.08h1.84v0.84h-1.84zM21.08 16.08h0.84v0.84h-0.84zM23.08 16.08h0.84v0.84h-0.84zM29.08 16.08h0.84v0.84h-0.84zM31.08 16.08h0.84v0.84h-0.84zM33.08 16.08h2.84v0.84h-2.84zM5.08 17.08h0.84v0.84h-0.84zM7.08 17.08h2.84v0.84h-2.84zM12.08 17.08h0.84v0.84h-0.84zM14.08 17.08h1.84v0.84h-1.84zM17.08 17.08h0.84v0.84h-0.84zM20.08 17.08h2.84v0.84h-2.84zM26.08 17.08h0.84v0.84h-0.84zM28.08 17.08h4.84v0.84h-4.84zM34.08 17.08h0.84v0.84h-0.84zM10.08 18.08h0.84v0.84h-0.84zM15.08 18.08h0.84v0.84h-0.84zM23.08 18.08h3.84v0.84h-3.84zM29.08 18.08h0.84v0.84h-0.84zM34.08 18.08h0.84v0.84h-0.84zM3.08 19.08h1.84v0.84h-1.84zM8.08 19.08h1.84v0.84h-1.84zM11.08 19.08h2.84v0.84h-2.84zM16.08 19.08h2.84v0.84h-2.84zM23.08 19.08h2.84v0.84h-2.84zM29.08 19.08h0.84v0.84h-0.84zM31.08 19.08h0.84v0.84h-0.84zM34.08 19.08h0.84v0.84h-0.84zM3.08 20.08h3.84v0.84h-3.84zM8.08 20.08h0.84v0.84h-0.84zM14.08 20.08h1.84v0.84h-1.84zM18.08 20.08h0.84v0.84h-0.84zM21.08 20.08h0.84v0.84h-0.84zM25.08 20.08h2.84v0.84h-2.84zM30.08 20.08h0.84v0.84h-0.84zM32.08 20.08h0.84v0.84h-0.84zM34.08 20.08h0.84v0.84h-0.84zM5.08 21.08h1.84v0.84h-1.84zM9.08 21.08h0.84v0.84h-0.84zM11.08 21.08h0.84v0.84h-0.84zM13.08 21.08h0.84v0.84h-0.84zM16.08 21.08h0.84v0.84h-0.84zM20.08 21.08h0.84v0.84h-0.84zM23.08 21.08h1.84v0.84h-1.84zM27.08 21.08h0.84v0.84h-0.84zM33.08 21.08h2.84v0.84h-2.84zM3.08 22.08h0.84v0.84h-0.84zM6.08 22.08h0.84v0.84h-0.84zM8.08 22.08h0.84v0.84h-0.84zM13.08 22.08h3.84v0.84h-3.84zM20.08 22.08h3.84v0.84h-3.84zM25.08 22.08h0.84v0.84h-0.84zM27.08 22.08h1.84v0.84h-1.84zM30.08 22.08h0.84v0.84h-0.84zM34.08 22.08h0.84v0.84h-0.84zM3.08 23.08h1.84v0.84h-1.84zM6.08 23.08h0.84v0.84h-0.84zM9.08 23.08h2.84v0.84h-2.84zM14.08 23.08h0.84v0.84h-0.84zM18.08 23.08h5.84v0.84h-5.84zM27.08 23.08h1.84v0.84h-1.84zM31.08 23.08h0.84v0.84h-0.84zM34.08 23.08h0.84v0.84h-0.84zM4.08 24.08h4.84v0.84h-4.84zM11.08 24.08h0.84v0.84h-0.84zM14.08 24.08h2.84v0.84h-2.84zM18.08 24.08h0.84v0.84h-0.84zM21.08 24.08h1.84v0.84h-1.84zM24.08 24.08h0.84v0.84h-0.84zM27.08 24.08h2.84v0.84h-2.84zM32.08 24.08h3.84v0.84h-3.84zM3.08 25.08h1.84v0.84h-1.84zM6.08 25.08h1.84v0.84h-1.84zM9.08 25.08h1.84v0.84h-1.84zM14.08 25.08h1.84v0.84h-1.84zM18.08 25.08h0.84v0.84h-0.84zM22.08 25.08h0.84v0.84h-0.84zM24.08 25.08h0.84v0.84h-0.84zM28.08 25.08h5.84v0.84h-5.84zM35.08 25.08h0.84v0.84h-0.84zM4.08 26.08h1.84v0.84h-1.84zM7.08 26.08h0.84v0.84h-0.84zM13.08 26.08h1.84v0.84h-1.84zM17.08 26.08h0.84v0.84h-0.84zM19.08 26.08h5.84v0.84h-5.84zM31.08 26.08h1.84v0.84h-1.84zM34.08 26.08h1.84v0.84h-1.84zM3.08 27.08h0.84v0.84h-0.84zM6.08 27.08h1.84v0.84h-1.84zM9.08 27.08h0.84v0.84h-0.84zM12.08 27.08h4.84v0.84h-4.84zM20.08 27.08h1.84v0.84h-1.84zM23.08 27.08h1.84v0.84h-1.84zM26.08 27.08h5.84v0.84h-5.84zM34.08 27.08h1.84v0.84h-1.84zM11.08 28.08h0.84v0.84h-0.84zM13.08 28.08h0.84v0.84h-0.84zM16.08 28.08h0.84v0.84h-0.84zM18.08 28.08h0.84v0.84h-0.84zM20.08 28.08h0.84v0.84h-0.84zM22.08 28.08h0.84v0.84h-0.84zM24.08 28.08h0.84v0.84h-0.84zM26.08 28.08h1.84v0.84h-1.84zM31.08 28.08h1.84v0.84h-1.84zM34.08 28.08h1.84v0.84h-1.84zM11.08 29.08h0.84v0.84h-0.84zM13.08 29.08h0.84v0.84h-0.84zM15.08 29.08h0.84v0.84h-0.84zM18.08 29.08h1.84v0.84h-1.84zM21.08 29.08h0.84v0.84h-0.84zM23.08 29.08h0.84v0.84h-0.84zM25.08 29.08h0.84v0.84h-0.84zM27.08 29.08h0.84v0.84h-0.84zM29.08 29.08h0.84v0.84h-0.84zM31.08 29.08h3.84v0.84h-3.84zM11.08 30.08h0.84v0.84h-0.84zM13.08 30.08h0.84v0.84h-0.84zM17.08 30.08h1.84v0.84h-1.84zM20.08 30.08h1.84v0.84h-1.84zM23.08 30.08h2.84v0.84h-2.84zM27.08 30.08h0.84v0.84h-0.84zM31.08 30.08h0.84v0.84h-0.84zM34.08 30.08h0.84v0.84h-0.84zM12.08 31.08h0.84v0.84h-0.84zM14.08 31.08h1.84v0.84h-1.84zM20.08 31.08h3.84v0.84h-3.84zM27.08 31.08h5.84v0.84h-5.84zM34.08 31.08h0.84v0.84h-0.84zM11.08 32.08h1.84v0.84h-1.84zM14.08 32.08h0.84v0.84h-0.84zM20.08 32.08h0.84v0.84h-0.84zM22.08 32.08h0.84v0.84h-0.84zM24.08 32.08h2.84v0.84h-2.84zM29.08 32.08h0.84v0.84h-0.84zM31.08 32.08h3.84v0.84h-3.84zM12.08 33.08h0.84v0.84h-0.84zM19.08 33.08h0.84v0.84h-0.84zM21.08 33.08h2.84v0.84h-2.84zM25.08 33.08h2.84v0.84h-2.84zM31.08 33.08h1.84v0.84h-1.84zM35.08 33.08h0.84v0.84h-0.84zM11.08 34.08h0.84v0.84h-0.84zM13.08 34.08h0.84v0.84h-0.84zM18.08 34.08h2.84v0.84h-2.84zM22.08 34.08h7.84v0.84h-7.84zM32.08 34.08h0.84v0.84h-0.84zM13.08 35.08h0.84v0.84h-0.84zM20.08 35.08h0.84v0.84h-0.84zM22.08 35.08h0.84v0.84h-0.84zM24.08 35.08h0.84v0.84h-0.84zM27.08 35.08h0.84v0.84h-0.84zM31.08 35.08h1.84v0.84h-1.84zM34.08 35.08h0.84v0.84h-0.84z"/><path fill-rule="evenodd" d="M4.6 3h3.8a1.6 1.6 0 0 1 1.6 1.6v3.8a1.6 1.6 0 0 1-1.6 1.6h-3.8a1.6 1.6 0 0 1-1.6-1.6v-3.8a1.6 1.6 0 0 1 1.6-1.6zM5.3 4h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1-1.3 1.3h-2.4a1.3 1.3 0 0 1-1.3-1.3v-2.4a1.3 1.3 0 0 1 1.3-1.3z"/><rect x="5" y="5" width="3" height="3" rx="0.9"/><path fill-rule="evenodd" d="M30.6 3h3.8a1.6 1.6 0 0 1 1.6 1.6v3.8a1.6 1.6 0 0 1-1.6 1.6h-3.8a1.6 1.6 0 0 1-1.6-1.6v-3.8a1.6 1.6 0 0 1 1.6-1.6zM31.3 4h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1-1.3 1.3h-2.4a1.3 1.3 0 0 1-1.3-1.3v-2.4a1.3 1.3 0 0 1 1.3-1.3z"/><rect x="31" y="5" width="3" height="3" rx="0.9"/><path fill-rule="evenodd" d="M4.6 29h3.8a1.6 1.6 0 0 1 1.6 1.6v3.8a1.6 1.6 0 0 1-1.6 1.6h-3.8a1.6 1.6 0 0 1-1.6-1.6v-3.8a1.6 1.6 0 0 1 1.6-1.6zM5.3 30h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1-1.3 1.3h-2.4a1.3 1.3 0 0 1-1.3-1.3v-2.4a1.3 1.3 0 0 1 1.3-1.3z"/><rect x="5" y="31" width="3" height="3" rx="0.9"/></g></svg>
+                <p><strong>¿Estás en un ordenador?</strong> Apunta la cámara del iPhone a este código y toca el aviso que aparece. Te lleva directo a Emilia.</p>
+              </div>
+            </li>
+
+            <li class="paso" id="paso-2" data-titulo="Compartir">
+              <span class="paso__num">Paso 2 de 5</span>
+              <div class="solo-26">
+                <h3>Toca <span class="tecla">⋯</span> y luego «Compartir»</h3>
+                <p>En iOS 26 el botón <strong>Compartir</strong> está dentro del menú de los tres puntos, a la derecha de la barra de direcciones. Toca los puntos y elige <strong>Compartir</strong>. Si ves el botón de compartir suelto, púlsalo directamente.</p>
+              </div>
+              <div class="solo-18">
+                <h3>Toca el botón «Compartir»</h3>
+                <p>Es el cuadrado con una flecha hacia arriba, en el centro de la barra de abajo de Safari.</p>
+              </div>
+              <p class="aviso">Asegúrate de estar en la página de Emilia (<b>sensei-rpg.github.io/Emilia</b>) y no en esta guía: iOS instala la página que tienes abierta.</p>
+            </li>
+
+            <li class="paso" id="paso-3" data-titulo="Añadir">
+              <span class="paso__num">Paso 3 de 5</span>
+              <h3>Elige «Añadir a pantalla de inicio»</h3>
+              <p>Se abre una hoja con muchas opciones. Desliza hacia arriba la lista hasta encontrar <strong>Añadir a pantalla de inicio</strong> (lleva un cuadrado con un «+») y tócala.</p>
+            </li>
+
+            <li class="paso" id="paso-4" data-titulo="Confirmar">
+              <span class="paso__num">Paso 4 de 5</span>
+              <h3>Toca «Añadir»</h3>
+              <p>Verás el icono de Emilia y su nombre. <span class="solo-26">Deja activado el interruptor <strong>«Abrir como app web»</strong>: es lo que hace que se abra a pantalla completa, como una app de verdad. </span>Toca <strong>Añadir</strong>, arriba a la derecha.</p>
+              <p class="aviso solo-26">Si no ves ese interruptor, no pasa nada: pulsa Añadir igualmente.</p>
+            </li>
+
+            <li class="paso" id="paso-5" data-titulo="Abrir">
+              <span class="paso__num">Paso 5 de 5</span>
+              <h3>Abre Emilia desde su icono</h3>
+              <p>Ya está en tu pantalla de inicio: busca el icono rosa con un ala. Si no lo ves, mira en la última página o desliza hacia abajo en el centro de la pantalla y escribe «Emilia».</p>
+              <p><strong>A partir de ahora, entra siempre desde ese icono.</strong> Se abre sin la barra de Safari, a pantalla completa. La primera vez necesita conexión para descargarse; después funciona también sin ella.</p>
+              <div class="paso__acciones solo-sin-js"><a class="btn btn--primario" href="#despues">¿Y ahora qué? <svg class="ico" aria-hidden="true"><use href="#i-abajo"/></svg></a></div>
+            </li>
+          </ol>
+
+          <div class="nav-pasos solo-js">
+            <button class="btn btn--suave" type="button" id="ant"><svg class="ico" aria-hidden="true"><use href="#i-izquierda"/></svg>Anterior</button>
+            <button class="btn btn--primario" type="button" id="sig">Siguiente <svg class="ico" aria-hidden="true"><use href="#i-derecha"/></svg></button>
+          </div>
+        </div>
+
+        <!-- El iPhone dibujado: cambia de pantalla según el paso. Es decoración (aria-hidden): todo lo importante está escrito arriba. -->
+        <div class="instalador__movil solo-js" aria-hidden="true">
+          <div class="movil" id="movil-pasos">
+            <div class="movil__pantalla" id="pantalla-pasos">
+              <div class="pag">
+                <h4>Hoy</h4>
+                <div class="anillo">
+                  <svg viewBox="0 0 100 100">
+                    <g transform="rotate(-90 50 50)">
+                      <circle class="pista" cx="50" cy="50" r="42" pathLength="100"/>
+                      <circle class="arco a-regla" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="17 100" stroke-dashoffset="0"/>
+                      <circle class="arco a-fert" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="14 100" stroke-dashoffset="-45"/>
+                      <circle class="arco a-ovu" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="2.5 100" stroke-dashoffset="-56"/>
+                    </g>
+                    <circle class="hoy" cx="50" cy="92" r="4.6"/>
+                  </svg>
+                  <div class="centro"><span>Día</span><b>14</b><span>fase folicular</span></div>
+                </div>
+                <div class="b1">Mi regla empezó hoy</div>
+                <div class="b2">Anotar mi día</div>
+                <div class="tarjeta-fase"><b>Día 14 · fase folicular</b><span>Tras la regla, la energía suele ir subiendo poco a poco. Cada cuerpo es distinto.</span></div>
+              </div>
+
+              <!-- Pantalla 1: Safari con Emilia abierta -->
+              <div class="pant activa" data-pant="1">
+                <div class="cromo cromo26"><div class="pildora"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>sensei-rpg.github.io<i class="toca"></i></div><div class="pildora-btn"><svg class="ico" aria-hidden="true"><use href="#i-puntos"/></svg></div></div>
+                <div class="cromo18"><div class="pildora"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>sensei-rpg.github.io<i class="toca"></i></div>
+                  <div class="barra-iconos"><span><svg class="ico" aria-hidden="true"><use href="#i-chev-izq"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-chev-der"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-compartir"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-pestanas"/></svg></span></div></div>
+              </div>
+
+              <!-- Pantalla 2 (iOS 26): menú de los tres puntos -->
+              <div class="pant" data-pant="2a">
+                <div class="velo"></div>
+                <div class="menu26">
+                  <div class="fila"><span class="circ"></span><span class="sk"></span></div>
+                  <div class="fila"><span class="circ"></span><span class="sk"></span></div>
+                  <div class="fila dest"><svg class="ico" aria-hidden="true"><use href="#i-compartir"/></svg>Compartir<i class="toca rect"></i></div>
+                  <div class="fila"><span class="circ"></span><span class="sk"></span></div>
+                  <div class="fila"><span class="circ"></span><span class="sk"></span></div>
+                </div>
+                <div class="cromo"><div class="pildora"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>sensei-rpg.github.io</div><div class="pildora-btn"><svg class="ico" aria-hidden="true"><use href="#i-puntos"/></svg></div></div>
+              </div>
+
+              <!-- Pantalla 2 (iOS 18 o anterior): botón compartir de la barra -->
+              <div class="pant" data-pant="2b">
+                <div class="cromo18"><div class="pildora"><svg class="ico" aria-hidden="true"><use href="#i-candado"/></svg>sensei-rpg.github.io</div>
+                  <div class="barra-iconos"><span><svg class="ico" aria-hidden="true"><use href="#i-chev-izq"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-chev-der"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-compartir"/></svg><i class="toca"></i></span><span><svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg></span><span><svg class="ico" aria-hidden="true"><use href="#i-pestanas"/></svg></span></div></div>
+              </div>
+
+              <!-- Pantalla 3: hoja de compartir -->
+              <div class="pant" data-pant="3">
+                <div class="velo"></div>
+                <div class="hoja-ios">
+                  <div class="cab-hoja"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><div><b>Emilia</b><small>sensei-rpg.github.io</small></div><span class="cerrar"></span></div>
+                  <div class="fila-apps"><i></i><i></i><i></i><i></i></div>
+                  <div class="grupo">
+                    <div class="fila"><span class="sk"></span></div>
+                    <div class="fila"><span class="sk l"></span></div>
+                  </div>
+                  <div class="grupo">
+                    <div class="fila"><span class="sk m"></span></div>
+                    <div class="fila dest"><svg class="ico" aria-hidden="true"><use href="#i-anadir"/></svg>Añadir a pantalla de inicio<i class="toca rect"></i></div>
+                    <div class="fila"><span class="sk l"></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pantalla 4: ventana de añadir -->
+              <div class="pant" data-pant="4">
+                <div class="velo"></div>
+                <div class="dialogo">
+                  <div class="cab"><span>Cancelar</span><b>Añadir a pantalla de inicio</b><span class="ok">Añadir<i class="toca"></i></span></div>
+                  <div class="tarj">
+                    <div class="r"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><div class="campo">Emilia</div></div>
+                    <div class="r"><small>sensei-rpg.github.io/Emilia/</small></div>
+                  </div>
+                  <div class="tarj solo-26">
+                    <div class="r"><b>Abrir como app web</b><span class="interruptor"></span></div>
+                  </div>
+                  <div class="nota"><span class="sk"></span><span class="sk l"></span></div>
+                </div>
+              </div>
+
+              <!-- Pantalla 5: pantalla de inicio con Emilia -->
+              <div class="pant" data-pant="5">
+                <div class="fondo-inicio"></div>
+                <div class="rejilla-inicio">
+                  <div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div>
+                  <div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div>
+                  <div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div>
+                  <div class="app"><i></i><span></span></div><div class="app nueva"><svg aria-hidden="true"><use href="#logo"/></svg><span>Emilia</span><i class="toca blanco rect" id="toca-icono"></i></div><div class="app"><i></i><span></span></div><div class="app"><i></i><span></span></div>
+                </div>
+                <div class="dock"><i></i><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="isla"></div>
+              <div class="estado"><span>9:41</span><span class="der"><span class="senal"><i></i><i></i><i></i><i></i></span><span class="bat"></span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= DESPUÉS DE INSTALAR ======================= -->
+<section class="seccion seccion--hoja" id="despues" aria-labelledby="titulo-despues">
+  <div class="contenedor">
+    <div class="cabecera-seccion revela">
+      <span class="etiqueta">Ya la tienes</span>
+      <h2 id="titulo-despues">Tres cosas antes de empezar</h2>
+      <p>Te llevan dos minutos y te ahorran sustos.</p>
+    </div>
+    <ol class="tres">
+      <li class="revela">
+        <h3>Entra siempre desde el icono</h3>
+        <p>Lo que anotes desde el icono de la pantalla de inicio y lo que anotes en una pestaña de Safari se guardan <strong>por separado</strong>. Para no perderte, usa siempre el icono.</p>
+      </li>
+      <li class="revela">
+        <h3>Anota tu última regla</h3>
+        <p>En <strong>Hoy</strong> toca «Mi regla empezó hoy», o en <strong>Calendario</strong> usa «Anotar una regla pasada». Cuantos más ciclos anotes, mejor ajusta Emilia sus estimaciones.</p>
+      </li>
+      <li class="revela">
+        <h3>Haz tu primera copia</h3>
+        <p>Entra en <strong>Ajustes › Copia de seguridad</strong>, elige una contraseña (mínimo 8 caracteres) y guarda el archivo donde quieras, por ejemplo en Archivos. Tus datos viven solo en el iPhone: la copia es tu red de seguridad.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ======================= DUDAS ======================= -->
+<section class="seccion" id="dudas" aria-labelledby="titulo-dudas">
+  <div class="contenedor">
+    <div class="cabecera-seccion revela">
+      <span class="etiqueta">Dudas</span>
+      <h2 id="titulo-dudas">Lo que suele preguntarse</h2>
+    </div>
+    <div class="dudas">
+      <details class="duda revela">
+        <summary>¿Por qué no está en la App Store?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>Porque no hace falta. Emilia es una web instalable (lo que se llama una PWA): se abre en Safari y se queda en tu pantalla de inicio como cualquier app. Así no hay cuenta de Apple, ni tienda de por medio, ni nadie que decida qué datos pide la app.</p>
+        <p>El precio es que iOS limita algunas cosas a las webs, por ejemplo las notificaciones. Por eso, para los recordatorios, Emilia se apoya en tu app Calendario.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Funciona sin internet?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>Sí. La primera vez que la abres con conexión, tu iPhone guarda todos sus archivos. Después funciona igual en modo avión.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Quién puede ver lo que anoto?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>Solo quien tenga tu iPhone desbloqueado, igual que con tus fotos o tus notas. Nosotros no, porque no recibimos nada. Si quieres compartir algo con tu médica o médico, tú decides cuándo: Emilia puede generar un informe en PDF que compartes tú.</p>
+        <p><strong>Consejo:</strong> usa un código de desbloqueo en el iPhone.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Dónde está alojada? ¿Ve algo ese servidor?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>Los archivos de la app están en GitHub Pages, como los de cualquier web. Ese servidor sabe lo que sabe cualquier servidor web: que alguien ha pedido esos archivos (y desde qué dirección IP). <strong>Nunca recibe lo que anotas</strong>, porque la app no tiene ninguna forma de enviarlo.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Puedo perder mis datos?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>Es posible, y por eso existe la copia de seguridad. Los datos viven solo en tu iPhone: si borras el icono de Emilia, se borran con él. Además, iOS puede limpiar los datos de una web si el teléfono se queda sin espacio (Emilia pide que no lo haga, pero la decisión es de iOS).</p>
+        <p>La solución es sencilla: haz una copia de vez en cuando en <strong>Ajustes › Copia de seguridad</strong>.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Cómo la actualizo?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>En Emilia, entra en <strong>Ajustes › Acerca de › Buscar actualización</strong> y, si hay una nueva, toca «Actualizar ahora». No pierdes tus datos.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Cómo la desinstalo?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>Mantén pulsado el icono en la pantalla de inicio y elige «Eliminar app». <strong>Se borran también tus datos</strong>, así que haz antes una copia si quieres conservarlos.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Y si uso Chrome u otro navegador? ¿Y Android?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>Emilia está pensada y probada para el iPhone con Safari. En otros navegadores o en Android puede que se pueda instalar, pero no lo hemos comprobado y no te lo prometemos.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Emilia es un producto médico?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>No. Emilia calcula estimaciones a partir de tus propios datos y no diagnostica nada. Si algo te preocupa, consulta con un profesional sanitario.</p></div>
+      </details>
+      <details class="duda revela">
+        <summary>¿Esta página me rastrea?<svg class="ico" aria-hidden="true"><use href="#i-chev-abajo"/></svg></summary>
+        <div class="duda__texto"><p>No. No usa cookies, ni analíticas, ni fuentes ni recursos de otros sitios, y el navegador tiene prohibido hablar con nadie más desde aquí. Lo único que guarda, y solo si pulsas el botón del tema claro/oscuro, es esa elección en tu propio navegador.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pie-web">
+  <div class="contenedor">
+    <div class="pie-web__fila">
+      <div>
+        <a class="marca" href="#inicio"><svg aria-hidden="true"><use href="#logo"/></svg><span>Emilia</span></a>
+        <p class="pie-web__lema">Gratis. Sin cuenta. Sin rastreadores. Nada sale de tu iPhone.</p>
+      </div>
+      <nav aria-label="Enlaces">
+        <ul>
+          <li><a href="https://sensei-rpg.github.io/Emilia/" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-externo"/></svg>Abrir Emilia</a></li>
+          <li><a href="https://github.com/Sensei-RPG/Emilia" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#i-codigo"/></svg>Código fuente</a></li>
+          <li><button class="btn btn--suave btn--chico solo-js" type="button" id="btn-compartir" hidden><svg class="ico" aria-hidden="true"><use href="#i-compartir"/></svg>Compartir esta guía</button></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="legal">
+      <p>Emilia ofrece estimaciones a partir de los datos que anotas y no sustituye el consejo médico.</p>
+      <p>Esta guía no usa cookies, analíticas, fuentes ni recursos de terceros. Los dibujos de iPhone son ilustraciones hechas con código; tu pantalla puede verse algo distinta.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="guia.js"></script>
+</body>
+</html>
