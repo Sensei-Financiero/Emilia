@@ -7,7 +7,7 @@
 > Cambia cómo se **prueban** las versiones, para que volver a la V8 o a la V9 sea tan seguro como quedarse en la V10.
 > Hace dos cosas:
 > 1. `pruebas/ejecutar.js` lanza ahora **las pruebas de la versión que toca** (antes lanzaba siempre la lista entera de la V10).
-> 2. Se limpia una rama sobrante de GitHub (`revert-4-claude/project-thread-u36v7j`). Ver el apartado 9.
+> 2. Se intentó limpiar una rama sobrante de GitHub (`revert-4-claude/project-thread-u36v7j`); desde la nube no se puede borrar, ver el apartado 9.
 
 ---
 
@@ -265,9 +265,14 @@ Una **rama** de Git es una línea de trabajo paralela. Cuando se intentó deshac
 
 - No está protegida, no tiene pull request abierto y `main` no depende de ella.
 - Borrarla no cambia nada de lo que ve el iPhone ni de lo publicado.
-- Intenté borrarla desde aquí: **GitHub me respondió «403 prohibido»** y el modo automático de Claude Code bloqueó el
-  segundo intento (por no tener tu OK escrito en este hilo para esa acción). Por eso queda a tu decisión: o me das el
-  visto bueno y lo reintento, o la borras tú en `github.com/Sensei-RPG/Emilia/branches` (icono de papelera al lado de la rama).
+- **No he podido borrarla desde aquí, aunque tú diste el visto bueno.** Lo intenté por dos caminos: la API de GitHub
+  (`DELETE …/git/refs/heads/<rama>`) y `git push origin --delete <rama>`. Los dos devuelven **403**: el mensaje dice
+  *«Write access to this GitHub API path is not permitted through this proxy»*. Es decir, la nube donde trabajo pasa por un
+  «portero» (proxy) que, por lo que se ve, no permite borrar ramas (sí crear y actualizar las `claude/…`). No es un error de tu repositorio ni de
+  tus permisos: es un límite de este entorno (antes, el modo automático de Claude Code también había frenado el primer
+  intento hasta tener tu OK por escrito, que ya llegó).
+- **Cómo borrarla a mano (30 segundos):** entra en `github.com/Sensei-RPG/Emilia/branches`, busca
+  `revert-4-claude/project-thread-u36v7j` y pulsa el icono de la papelera de su fila. No pasa nada si la dejas: es inofensiva.
 
 ---
 
