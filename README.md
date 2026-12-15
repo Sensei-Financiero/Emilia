@@ -12,7 +12,7 @@ Web publicada: https://sensei-rpg.github.io/Emilia/
 | `versiones/V8/`, `versiones/V9/`… | Una carpeta por versión de la app. **Las versiones ya publicadas no se tocan nunca**: si algo sale mal se vuelve a la anterior. |
 | `VERSION_ACTIVA` | Un archivo con una sola palabra (`V8`). Es la versión que se publica en la web. Cambiar de versión = cambiar esa palabra. |
 | `web/` | La **guía de instalación**: una web aparte (solo HTML, CSS y JS puros) que lleva paso a paso a instalar Emilia en el iPhone. No es la app ni se publica con ella; ver `web/LEEME.md`. |
-| `pruebas/` | Pruebas automáticas (solo desarrollo, no se publican). `node pruebas/ejecutar.js` las lanza todas. |
+| `pruebas/` | Pruebas automáticas (solo desarrollo, no se publican). `node pruebas/ejecutar.js` lanza las de la versión activa: la versión en construcción usa las pruebas "vivas" y cada versión sellada tiene las suyas congeladas en `pruebas/congeladas/Vn/` (ver `pruebas/LEEME.md`). |
 | `herramientas/` | Los guardianes (privacidad, coherencia, versiones antiguas) y los scripts de publicación. |
 | `.github/workflows/` | Las dos recetas de los robots de GitHub: **Pruebas** y **Publicar**. |
 
@@ -30,3 +30,7 @@ Web publicada: https://sensei-rpg.github.io/Emilia/
 - Ninguna copia de seguridad, captura ni PDF en el repositorio (es público).
 - Una versión ya publicada no cambia. Para trabajar en una versión abierta se crea dentro de su carpeta un archivo vacío llamado `.en-curso`, y se borra al cerrarla.
 - Si cambia la app, el número de caché de `sw.js` tiene que cambiar.
+
+## Volver a una versión anterior
+
+Se cambia **solo** el contenido de `VERSION_ACTIVA` (por ejemplo `V9`), por pull request, sin borrar ni tocar ninguna carpeta de `versiones/`. Los robots lanzan entonces las pruebas de esa versión (las congeladas en `pruebas/congeladas/V9/`), comprueban que lo publicado sea idéntico a `versiones/V9/` y, si todo está en verde, se puede aceptar.
