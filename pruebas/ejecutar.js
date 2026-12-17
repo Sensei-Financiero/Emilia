@@ -22,12 +22,16 @@ const NODE_V8 = ['unit.js', 'unit6.js', 'unit7.js', 'unit8.js', 'unit8b.js', 'un
 const NAVEGADOR_V8 = ['browser7v8.js', 'browser8a.js', 'browser8b.js', 'browser8c.js', 'browser8d.js', 'browser8e.js', 'browser8f.js'];
 const NODE_V9 = [...NODE_V8, 'unit9b.js', 'unit9c.js'];
 const NAVEGADOR_V9 = [...NAVEGADOR_V8, 'browser9a.js', 'browser9b.js', 'browser9c.js'];
+const NODE_V10 = [...NODE_V9, 'unit10a.js', 'unit10b.js', 'unit10c.js'];
+const NAVEGADOR_V10 = [...NAVEGADOR_V9, 'browser10a.js', 'browser10b.js'];
 
 // El catálogo: para cada versión, en qué carpeta están sus pruebas y cuáles son.
+// V10.5 es la versión en construcción: usa las pruebas VIVAS (archivos sueltos de pruebas/). La V10 quedó congelada (pruebas/congeladas/V10).
 const SUITES = {
   V8: { carpeta: 'congeladas/V8', node: NODE_V8, navegador: NAVEGADOR_V8 },
   V9: { carpeta: 'congeladas/V9', node: NODE_V9, navegador: NAVEGADOR_V9 },
-  V10: { carpeta: '.', viva: true, node: [...NODE_V9, 'unit10a.js', 'unit10b.js', 'unit10c.js'], navegador: [...NAVEGADOR_V9, 'browser10a.js', 'browser10b.js'] },
+  V10: { carpeta: 'congeladas/V10', node: NODE_V10, navegador: NAVEGADOR_V10 },
+  'V10.5': { carpeta: '.', viva: true, node: [...NODE_V10, 'unit105a.js', 'unit105b.js'], navegador: [...NAVEGADOR_V10, 'browser105a.js', 'browser105b.js'] },
 };
 
 // ───────── Elegir las pruebas que tocan y comprobar que el catálogo está en orden ─────────
