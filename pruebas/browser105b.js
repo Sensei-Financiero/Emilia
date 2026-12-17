@@ -209,7 +209,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   await aAspecto(); await sinDesborde('Aspecto de Hoy');
   const pv320 = await E_(`Math.round(document.querySelector('#v-ajustes .pv-caja').getBoundingClientRect().height)`);
   console.log(`       la vista previa mide ${pv320} px de una pantalla de 568`);
-  H.ok(pv320 < 568 * 0.55, `la vista previa deja sitio a las opciones incluso en un iPhone pequeño (${pv320} de 568 px)`, pv320);
+  H.ok(pv320 < 568 * 0.42, `la vista previa se encoge en pantallas bajas y deja sitio a las opciones incluso en un iPhone pequeño (${pv320} de 568 px)`, pv320);
   const cuadr = await page.$$eval('#v-ajustes .opc-rejilla .tile', l => l.map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
   H.ok(cuadr.length === 9 && cuadr.every(([w, a]) => w >= 44 && a >= 44), 'los 9 círculos se pueden tocar bien también a 320 px (≥ 44 × 44)', cuadr);
   await aPers(); await page.click('#v-ajustes [data-fmt="acordeon"]'); await esperar(120); await page.click('#v-ajustes [data-ac="aspecto"]'); await page.click('#v-ajustes [data-ac="registro"]'); await esperar(150);

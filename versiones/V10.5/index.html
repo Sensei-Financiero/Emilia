@@ -122,6 +122,8 @@
   .pv-anillo .anillo-centro { padding: 24%; }
   .pv-anillo .anillo-titulo { font-size: 15px; }
   .pv-nota { margin: 6px 0 0; text-align: center; font-size: 13px; }
+  /* iPhone pequeño o con el teclado/barras ocupando sitio: la vista previa pegajosa se encoge para no comerse las opciones */
+  @media (max-height: 640px) { .pv-anillo { width: 108px; margin-bottom: 4px; } .pv-anillo .anillo-titulo { font-size: 11px; } .pv-nota { margin-top: 2px; font-size: 12px; } .pv-caja { padding-bottom: 6px; } }
   .opc-lista { margin: 0 0 16px; padding: 0; background: var(--hoja); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
   .opc-lista .opc + .opc { border-top: 1px solid var(--line); }
   .opc { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; border: 0; background: none; text-align: left; }
