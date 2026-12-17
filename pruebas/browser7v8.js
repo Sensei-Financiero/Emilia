@@ -23,7 +23,7 @@ const URL = 'http://localhost:8766/';
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 let modoDialogo = 'accept', ultimoDialogo = '';
 // V9: el número de versión se lee de la propia app que se prueba (ajustes.js), en vez de escribirlo a mano en cada aserción
-const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajustes.js'), 'utf8')) || [])[1];
+const NUM = +(/VERSION_NUM = (\d+(?:\.\d+)?)/.exec(fs.readFileSync(path.join(root, 'ajustes.js'), 'utf8')) || [])[1];
 
 (async () => {
   await new Promise(r => server.listen(8766, r));
@@ -47,6 +47,8 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   const cuatroCiclos = () => [...reglaDe(-14 - 84), ...reglaDe(-14 - 56), ...reglaDe(-14 - 28), ...reglaDe(-14)];   // hoy = día 15 (ovulación hoy)
   const tab = async v => { await page.click(`.tab[data-vista=${v}]`); await esperar(120); };
   const irAj = async id => { await tab('ajustes'); await tab('ajustes'); if (id) { await page.click(`#v-ajustes [data-ir=${id}]`); await esperar(120); } };   // 2 toques: el segundo vuelve al índice (V9: definida aquí arriba porque la usan también las pruebas de Análisis)
+  // V10.5: Personalizar es ahora un índice (Aspecto de Hoy · Personalizar registro · interruptor de frases); la lista de categorías vive en la subpágina «Personalizar registro»
+  const irPers = async () => { await irAj('personalizar'); await page.click('#v-ajustes [data-arg="@registro"]'); await esperar(150); };
   const irAMes = async fecha => {
     const [a, m] = fecha.split('-').map(Number);
     for (let i = 0; i < 30; i++) {
@@ -206,7 +208,11 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   console.log('\n--- 5) Pantalla Hoy');
   await siembra(cuatroCiclos());
   ok((await txt('#v-hoy .anillo-titulo')) === 'Próxima regla en 14 días', '4 ciclos, día 15: "Próxima regla en 14 días"', await txt('#v-hoy .anillo-titulo'));
-  ok(await page.$('#v-hoy .arco-regla') !== null && await page.$('#v-hoy .arco-fertil') !== null && await page.$('#v-hoy .punto-ov') !== null && await page.$('#v-hoy .marca-hoy') !== null, 'anillo con arco de regla, arco fértil, punto de ovulación y marcador de hoy');
+  // V10.5: por defecto el anillo es el B1 (cápsula fantasma, hecho de muchos trocitos); las piezas de siempre (arco de regla, arco fértil, punto de ovulación) son las del estilo «la de hoy»
+  ok(await page.$('#v-hoy .anillo svg[data-estilo=b1] .marca[data-marca="7"]') !== null, 'anillo por defecto: estilo B1 con el círculo 7 en el día de hoy');
+  await page.evaluate(() => { E.ajustes.estiloAnillo = 'hoy'; E.pintar(); });
+  ok(await page.$('#v-hoy .arco-regla') !== null && await page.$('#v-hoy .arco-fertil') !== null && await page.$('#v-hoy .punto-ov') !== null && await page.$('#v-hoy .marca[data-marca="7"]') !== null, 'anillo (estilo «la de hoy»): arco de regla, arco fértil, punto de ovulación y círculo del día');
+  await page.evaluate(() => { E.ajustes.estiloAnillo = 'b1'; E.pintar(); });
   ok((await txt('#v-hoy .etq')) === 'máxima', 'probabilidad de embarazo hoy (ovulación): "máxima"', await page.$('#v-hoy .etq') && await txt('#v-hoy .etq'));
   ok((await page.$$('#v-hoy .semana .dia')).length === 7, 'tira semanal con 7 días');
   ok(await page.$eval('#v-hoy .semana .col:nth-child(4) .dia', e => e.classList.contains('hoy')), 'el día de hoy está en el centro de la tira');
@@ -370,7 +376,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   ok((await txt('#v-hoy')).includes('Perimenopausia') && (await txt('#v-hoy')).includes('sofocos (1)'), 'Hoy: tarjeta de perimenopausia con "sofocos (1)"');
   await siembra([...reglaDe(-60), ...reglaDe(-88), ...reglaDe(-116)], { perimenopausia: true });
   // V10 (decisión de Yan): con retraso el anillo no cuenta días: texto neutro también en perimenopausia
-  ok((await txt('#v-hoy .anillo-titulo')) === 'Esperando tu próxima regla', 'perimenopausia con ciclos largos: «Esperando tu próxima regla» (sin contar días)', await txt('#v-hoy .anillo-titulo'));
+  ok((await txt('#v-hoy .anillo-titulo')) === 'Esperando regla', 'perimenopausia con ciclos largos: «Esperando regla» (sin contar días)', await txt('#v-hoy .anillo-titulo'));
   await siembra([...reglaDe(-400)], { perimenopausia: true });
   ok((await txt('#v-hoy')).includes('más de 12 meses sin regla'), '>12 meses sin regla: nota de menopausia');
   // visibilidad: una opción activada sigue visible aunque la ocultes
@@ -457,8 +463,8 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   // ================= 9) PERSONALIZAR REGISTRO =================
   console.log('\n--- 9) Personalizar registro');
   await siembra([...cuatroCiclos(), { fecha: hoyF, animo: ['Feliz'], anticonceptivo: ['Condón'] }]);
-  await irAj('personalizar');
-  ok((await h1()) === 'Personalizar' && (await page.$$eval('#v-ajustes h2.sec', l => l.map(x => x.textContent))).includes('Personalizar registro'), 'V10: la página se llama «Personalizar» y dentro hay la sección «Personalizar registro»');
+  await irPers();
+  ok((await h1()) === 'Registro del día', 'V10.5: la página de categorías se llama «Registro del día» (es una subpágina de Personalizar)');
   const nomCats = () => page.$$eval('#v-ajustes .lista-pers li > .nombre > span', s => s.map(x => x.textContent.replace(/ ›$/, '')));
   let nc = await nomCats();
   ok(nc.length === 16 && nc[0] === 'Regla' && nc[1] === 'Detalles del sangrado' && nc[15] === 'Notas', '16 categorías en el orden por defecto (Regla … Notas)', nc);
@@ -480,7 +486,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await cerrarHoja();
 
   // mover una categoría
-  await irAj('personalizar');
+  await irPers();
   for (let i = 0; i < 3; i++) { await page.$eval('[data-pm=sintomas][data-d="-1"]', b => b.click()); await esperar(150); }
   ok((await E_(`document.activeElement.getAttribute('data-pm')`)) === 'sintomas', 'tras mover, el foco sigue en el botón de esa categoría');
   nc = await nomCats();
@@ -491,9 +497,9 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await cerrarHoja();
 
   // opciones de una categoría
-  await irAj('personalizar');
+  await irPers();
   await page.click('[data-ir=personalizar][data-arg=anticonceptivo]'); await esperar(120);
-  ok((await h1()) === 'Anticonceptivo' && (await txt('#v-ajustes .atras')).trim() === '‹ Personalizar', 'página de la categoría: título y Atrás con el nombre correcto', await txt('#v-ajustes .atras'));
+  ok((await h1()) === 'Anticonceptivo' && (await txt('#v-ajustes .atras')).trim() === '‹ Registro del día', 'página de la categoría: título y Atrás con el nombre correcto', await txt('#v-ajustes .atras'));
   const opcs = () => page.$$eval('#v-ajustes .lista-pers li > .nombre > span', s => s.map(x => x.textContent.trim()));
   ok((await opcs()).length === 10 && (await opcs())[0] === 'Condón', '10 opciones de anticonceptivo, "Condón" la primera');
   await page.click('[data-ov="Condón"]'); await esperar(150);
@@ -532,7 +538,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await page.click('.chip[data-valor="Parche mensual"]'); await page.click('#guardar'); await page.waitForSelector('#hoja', { state: 'hidden' }); await esperar(250);
   ok(JSON.stringify(await E_(`E.dias['${mas(-1)}'].anticonceptivo`)) === '["Parche mensual"]', 'se puede guardar un día con una opción propia');
   // borrar la opción propia: el día la conserva
-  await irAj('personalizar'); await page.click('[data-ir=personalizar][data-arg=anticonceptivo]');
+  await irPers(); await page.click('[data-ir=personalizar][data-arg=anticonceptivo]');
   modoDialogo = 'dismiss'; await page.click('[data-oe="Parche mensual"]'); await esperar(150);
   ok((await E_(`E.ajustes.personal.opcPropias.anticonceptivo.length`)) === 2, 'borrar opción propia: si cancelas, se conserva');
   modoDialogo = 'accept'; await page.click('[data-oe="Parche mensual"]'); await esperar(250);
@@ -543,7 +549,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await cerrarHoja();
 
   // Medidas: solo mostrar/ocultar/ordenar
-  await irAj('personalizar'); await page.click('[data-ir=personalizar][data-arg=medidas]'); await esperar(100);
+  await irPers(); await page.click('[data-ir=personalizar][data-arg=medidas]'); await esperar(100);
   ok((await h1()) === 'Medidas y hábitos' && (await opcs()).length === 4 && (await page.$('#pz-nueva')) === null, 'Medidas: 4 medidas y sin formulario de añadir');
   await page.click('[data-ov=peso]'); await esperar(150);
   await abrirDia(mas(-1));
@@ -551,7 +557,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await cerrarHoja();
 
   // restablecer
-  await irAj('personalizar');
+  await irPers();
   ok((await txt('#v-ajustes .lista-pers')).includes('ocultas') || (await txt('#v-ajustes .lista-pers')).includes('oculta'), 'las filas resumen lo ocultado');
   await page.click('[data-ir=personalizar][data-arg=anticonceptivo]');
   modoDialogo = 'dismiss'; await page.click('[data-acc=reset-cat]'); await esperar(150);
@@ -560,14 +566,14 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   const p1 = await E_(`E.ajustes.personal`);
   ok(!(p1.opcPropias && p1.opcPropias.anticonceptivo) && !(p1.opcOcultas && p1.opcOcultas.anticonceptivo) && !(p1.opcOrden && p1.opcOrden.anticonceptivo) && p1.catsOcultas.includes('animo') && p1.opcOcultas.medidas, 'restablecer categoría: solo afecta a esa categoría', p1);
   ok((await opcs())[0] === 'Condón' && (await opcs()).length === 10, 'Anticonceptivo vuelve a su lista original');
-  await irAj('personalizar');
+  await irPers();
   modoDialogo = 'dismiss'; await page.click('[data-acc=reset-todo]'); await esperar(150);
   ok((await E_(`Object.keys(E.ajustes.personal).length`)) > 0, 'restablecer todo: si cancelas no cambia nada');
   modoDialogo = 'accept'; await page.click('[data-acc=reset-todo]'); await esperar(250);
   ok((await E_(`JSON.stringify(E.ajustes.personal)`)) === '{}' && (await nomCats()).slice(0, 5).join() === 'Regla,Detalles del sangrado,Relaciones y deseo,Anticonceptivo,Ánimo', 'restablecer todo: ajuste vacío y orden original');
   await abrirDia(hoyF); ok((await catsHoja()).includes('Ánimo'), 'tras restablecer, todo vuelve a verse en el registro'); await cerrarHoja();
   // persistencia
-  await irAj('personalizar'); await page.click('[data-pv=otros]'); await esperar(200);
+  await irPers(); await page.click('[data-pv=otros]'); await esperar(200);
   await page.reload(); await page.waitForSelector('#v-hoy .anillo'); await esperar(200);
   ok(JSON.stringify(await E_(`E.ajustes.personal.catsOcultas`)) === '["otros"]', 'las preferencias sobreviven a cerrar y abrir la app');
   await irAj();
@@ -833,11 +839,11 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await siembra(cuatroCiclos());
   await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForSelector('#v-hoy .anillo'); await esperar(500);
   const cache = await page.evaluate(async n => { const ks = await caches.keys(); const c = await caches.open(n); return { ks, urls: (await c.keys()).map(r => new URL(r.url).pathname) }; }, 'emilia-v' + NUM);
-  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/aviso.js', '/ovulacion.js', '/ui.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/aviso.js', '/ovulacion.js', '/anillo.js', '/ui.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/aspecto.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
   ok(cache.ks.join() === 'emilia-v' + NUM, 'solo existe la caché emilia-v' + NUM + ' (las antiguas se borran)', cache.ks);
   ok(esperados.every(u => cache.urls.includes(u)) && cache.urls.length === esperados.length, `la caché contiene los ${esperados.length} archivos de la app`, cache.urls);
   const htmlScripts = await page.$$eval('script[src]', s => s.map(x => '/' + x.getAttribute('src')));
-  ok(htmlScripts.every(u => cache.urls.includes(u)) && htmlScripts.length === 24, 'los 24 <script> del HTML están todos en la caché', htmlScripts);
+  ok(htmlScripts.every(u => cache.urls.includes(u)) && htmlScripts.length === 26, 'los 26 <script> del HTML están todos en la caché', htmlScripts);
   const swTxt = fs.readFileSync(root + '/sw.js', 'utf8');
   const listaSw = [...swTxt.matchAll(/'\.\/([^']*)'/g)].map(m => m[1]);
   ok(new Set(listaSw).size === listaSw.length, 'sw.js: ningún archivo repetido en la lista', listaSw);
@@ -882,9 +888,9 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   for (const p of ['ciclo', 'modos', 'personalizar', 'calculo', 'copia', 'datos', 'acerca']) {
     await toca('.tab[data-vista=ajustes]'); await toca(`#v-ajustes [data-ir=${p}]`); await sinDesborde('Ajustes › ' + p);
   }
-  await toca('.tab[data-vista=ajustes]'); await toca('[data-ir=personalizar]'); await toca('[data-ir=personalizar][data-arg=anticonceptivo]'); await sinDesborde('Personalizar › Anticonceptivo (nombres largos)');
+  await toca('.tab[data-vista=ajustes]'); await toca('[data-ir=personalizar]'); await toca('[data-arg="@registro"]'); await toca('[data-ir=personalizar][data-arg=anticonceptivo]'); await sinDesborde('Personalizar › Anticonceptivo (nombres largos)');
   await ps.screenshot({ path: SHOT + '30-320-personalizar-cat.png', fullPage: true });
-  await toca('.tab[data-vista=ajustes]'); await toca('[data-ir=personalizar]'); await toca('[data-ir=personalizar][data-arg=sintomas]'); await sinDesborde('Personalizar › Síntomas (opción propia larga)');
+  await toca('.tab[data-vista=ajustes]'); await toca('[data-ir=personalizar]'); await toca('[data-arg="@registro"]'); await toca('[data-ir=personalizar][data-arg=sintomas]'); await sinDesborde('Personalizar › Síntomas (opción propia larga)');
   await toca('.tab[data-vista=calendario]'); await toca('#cal-varias'); await ps.fill('#vr-texto', `${dmy(mas(-100))}\n${dmy(mas(-97))}\nhola`); await sinDesborde('hoja «Añadir varias reglas»'); await toca('#vr-cancelar');
   await toca('#cal-regla'); await sinDesborde('hoja «Regla pasada»'); await toca('#rp-cancelar');
   await toca('.tab[data-vista=ajustes]'); await toca('.tab[data-vista=ajustes]'); await toca('#v-ajustes [data-ir=calculo]'); await sinDesborde('Ajustes › Cómo se calcula (con el historial)');   // 2 toques: el segundo vuelve al índice
@@ -901,7 +907,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   const foto = async (nombre, full = true) => { await esperar(250); await page.screenshot({ path: SHOT + nombre, fullPage: full }); };
   await irAj(); await foto('21-ajustes-indice-claro.png');
   await page.click('[data-ir=ciclo]'); await foto('22-ajustes-ciclo-claro.png');
-  await irAj('personalizar'); await foto('23-personalizar-claro.png');
+  await irPers(); await foto('23-personalizar-claro.png');
   await page.click('[data-ir=personalizar][data-arg=anticonceptivo]'); await foto('24-personalizar-categoria-claro.png');
   await irAj('copia'); await foto('25-copia-claro.png');
   await elegir('[data-acc=importar]', rutaCif); await foto('26-copia-pide-clave-claro.png');
@@ -912,7 +918,7 @@ const NUM = +(/VERSION_NUM = (\d+)/.exec(fs.readFileSync(path.join(root, 'ajuste
   await irAj('calculo'); await page.click(`#v-ajustes .hist-b[data-reg-ini="${mas(-14)}"]`); await page.waitForSelector('#hoja-regla:not([hidden])'); await foto('29b-editar-regla-claro.png', false); await page.click('#rp-cancelar');
   await E_(`E.guardarAjuste('tema', 'oscuro')`);
   await irAj(); await foto('40-ajustes-indice-oscuro.png');
-  await irAj('personalizar'); await foto('41-personalizar-oscuro.png');
+  await irPers(); await foto('41-personalizar-oscuro.png');
   await irAj('copia'); await foto('42-copia-oscuro.png');
   await tab('hoy'); await foto('43-hoy-oscuro.png', false);
   await abrirDia(mas(-1)); await foto('44-hoja-oscuro.png', false); await cerrarHoja();
