@@ -89,7 +89,7 @@ const H = require('./h8.js');
   const ruta = H.SHOT + dl.suggestedFilename(); await dl.saveAs(ruta); await esperar(400);
   const copia = JSON.parse(fs.readFileSync(ruta, 'utf8'));
   H.ok(!('avisoCopia' in copia.ajustes) && !('ultimaCopia' in copia.ajustes), 'el archivo de la copia NO lleva el contador del aviso ni la fecha de última copia (son solo de este iPhone)', Object.keys(copia.ajustes));
-  H.ok(copia.app === 'Emilia 10', 'el archivo declara «Emilia 10» (antes seguía diciendo «Emilia 8»)', copia.app);
+  H.ok(copia.app === 'Emilia 10.5', 'el archivo declara «Emilia 10.5» (la V10 decía «Emilia 10»; la V9, «Emilia 9»)', copia.app);
   a = await av();
   H.ok((await E_(`E.ajustes.ultimaCopia`)) === H.hoyF && a.cierres === 0 && a.hasta === null && a.desde === null, 'tras la copia: ultimaCopia = hoy y el contador vuelve a cero (cierres 0, sin silencio)', a);
   await h.tab('hoy');

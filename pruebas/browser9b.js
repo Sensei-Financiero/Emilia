@@ -52,7 +52,7 @@ const H = require('./h8.js');
   await h.siembra(reglas(-119, -91, -63, -35));
   // V10 (decisión de Yan): con retraso la tarjeta SÍ sale, normal, y el anillo usa texto neutro (sin «Retraso de N días»)
   const tAnillo = await page.$eval('#v-hoy .anillo-titulo', e => e.textContent);
-  H.ok((await titulo()) === 'Día 36 · fase lútea' && !/Retraso|\d+ días?/.test(tAnillo) && tAnillo === 'Esperando tu próxima regla', 'V10 con retraso: la tarjeta sale («Día 36 · fase lútea») y el anillo dice «Esperando tu próxima regla»', [await titulo(), tAnillo]);
+  H.ok((await titulo()) === 'Día 36 · fase lútea' && !/Retraso|\d+ días?/.test(tAnillo) && tAnillo === 'Esperando regla', 'V10 con retraso: la tarjeta sale («Día 36 · fase lútea») y el anillo dice «Esperando regla»', [await titulo(), tAnillo]);
   await h.siembra(reglas(-105, -77, -49, -21), { embarazo: { fur: H.mas(-60) } });
   H.ok(!(await card()), 'en modo embarazo: no aparece');
   await h.siembra(reglas(-700, -672));

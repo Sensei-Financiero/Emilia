@@ -63,6 +63,8 @@ const H = require('./h8.js');
   // =============== 2) ovulación difuminada en el ANILLO ===============
   console.log('\n--- 2) anillo: la ovulación difuminada');
   await h.tab('hoy');
+  // V10.5: las piezas de la V10 (un arco por día de la nube, arco fértil, punto de la ovulación) son las del estilo «la de hoy»; los otros 4 estilos se prueban en unit105a y browser105a
+  await E_(`E.ajustes.estiloAnillo = 'hoy'; E.pintar();`);
   const arcos = await page.$$eval('#v-hoy .arco-ov', l => l.map(a => +getComputedStyle(a).opacity));
   H.ok(arcos.length === 5 && arcos.map(o => o.toFixed(2)).join() === '0.30,0.60,0.90,0.60,0.30', 'anillo: 5 arcos (uno por día de la nube) con opacidad 0,9 × peso: 0,30 · 0,60 · 0,90 · 0,60 · 0,30', arcos);
   H.ok(await page.$('#v-hoy .punto-ov') !== null && await page.$('#v-hoy .arco-fertil') !== null, 'el anillo conserva el arco fértil y el punto de la ovulación');
@@ -72,7 +74,7 @@ const H = require('./h8.js');
 
   // ciclos irregulares: más margen de error = nube más ancha
   const irreg = [...H.reglaDe(-11 - 24 - 33 - 26 - 35), ...H.reglaDe(-11 - 24 - 33 - 26), ...H.reglaDe(-11 - 24 - 33), ...H.reglaDe(-11 - 24), ...H.reglaDe(-11)];
-  await h.siembra(irreg, { ultimaCopia: H.hoyF });
+  await h.siembra(irreg, { ultimaCopia: H.hoyF, estiloAnillo: 'hoy' });
   const nIrr = await E_(`Object.values(E.ovPeso).filter(v => v.k === 1).length`);
   const nArcosIrr = await page.$$eval('#v-hoy .arco-ov', l => l.length);
   H.ok(nIrr > 5 && nArcosIrr >= 5, 'ciclos irregulares: la nube es más ancha (' + nIrr + ' días) que con ciclos regulares (5)', [nIrr, nArcosIrr]);
@@ -82,7 +84,7 @@ const H = require('./h8.js');
   const t0 = -20;
   for (let d = 8; d <= 13; d++) temp.push({ fecha: H.mas(t0 + d - 1), temperatura: 36.3 });      // 6 días de referencia
   for (let d = 14; d <= 16; d++) temp.push({ fecha: H.mas(t0 + d - 1), temperatura: 36.7 });      // 3 días seguidos por encima: ovulación = día 13
-  await h.siembra(temp, { ultimaCopia: H.hoyF });
+  await h.siembra(temp, { ultimaCopia: H.hoyF, estiloAnillo: 'hoy' });
   const conf = await E_(`({ nivel: E.pred.ovulacionActual && E.pred.ovulacionActual.nivel, k1: Object.values(E.ovPeso).filter(v => v.k === 1).length })`);
   H.ok(conf.nivel === 'confirmada' && conf.k1 === 1, 'temperatura: ovulación «confirmada» y la nube se reduce a UN día (medida, sin difuminar)', conf);
   H.ok((await page.$$('#v-hoy .arco-ov')).length === 1, 'anillo con la ovulación medida: un solo arco');
@@ -93,7 +95,7 @@ const H = require('./h8.js');
   H.ok(vecinosConf === 0, 'y sin días difuminados a su alrededor', vecinosConf);
 
   // «Mostrar ventana fértil» desactivado: nada de ovulación
-  await h.siembra(ciclos(-11), { ultimaCopia: H.hoyF, fertil: false });
+  await h.siembra(ciclos(-11), { ultimaCopia: H.hoyF, fertil: false, estiloAnillo: 'hoy' });
   H.ok((await page.$$('#v-hoy .arco-ov')).length === 0 && (await E_(`Object.keys(E.ovPeso).length`)) === 0, 'sin ventana fértil: ni arcos de ovulación en el anillo ni nube en el calendario');
   await h.tab('calendario');
   H.ok((await page.$$('#v-calendario .ov-dif, #v-calendario .ovulacion')).length === 0, 'sin ventana fértil: el calendario no pinta ninguna ovulación');
@@ -149,7 +151,7 @@ const H = require('./h8.js');
     await h.siembra(ciclos(off), { ultimaCopia: H.hoyF, ...aj });
     const est = await E_(`E.pred.estado`);
     const titulo = await texto('#v-hoy .anillo-titulo'), sub = await texto('#v-hoy .anillo-sub'), todo = await texto('#v-hoy');
-    H.ok(est === 'retraso' && titulo === 'Esperando tu próxima regla', `${nombre}: el anillo dice «Esperando tu próxima regla» (sin número de retraso)`, [est, titulo]);
+    H.ok(est === 'retraso' && titulo === 'Esperando regla', `${nombre}: el anillo dice «Esperando regla» (sin número de retraso)`, [est, titulo]);
     H.ok(!/retraso|llevas \d|\d+ días de/i.test(titulo + ' ' + sub), `${nombre}: ni el título ni la frase del anillo hablan de retraso ni cuentan días`, [titulo, sub]);
     H.ok(/Día 36 · fase lútea/.test(todo), `${nombre}: la tarjeta sale normal: «Día 36 · fase lútea»`, todo.slice(0, 400));
     const etiqueta = await page.$eval('#v-hoy .anillo svg', e => e.getAttribute('aria-label'));
@@ -174,11 +176,13 @@ const H = require('./h8.js');
   const resumenAntes = await page.$eval('[data-ir=personalizar] .res', e => e.textContent);
   await page.click('[data-ir=personalizar]'); await esperar(200);
   const filas = await page.$$eval('#v-ajustes .aj', l => l.map(e => e.innerText.replace(/\s+/g, ' ')));
-  H.ok(filas.length === 1 && /Quitar frases orientativas/.test(filas[0]), 'Ajustes › Personalizar: primero el interruptor «Quitar frases orientativas»', filas);
+  H.ok(filas.length === 1 && /Quitar frases orientativas/.test(filas[0]), 'Ajustes › Personalizar: el interruptor «Quitar frases orientativas» sigue ahí (es el único interruptor de la página)', filas);
+  // V10.5 (petición de Yan): el interruptor que estaba ARRIBA del todo pasa ABAJO del todo, y el resto de opciones van compactadas (una fila por bloque)
   const ordenPag = await page.$$eval('#v-ajustes > *', l => l.map(e => e.className.split(' ')[0] || e.tagName.toLowerCase()));
-  const iAj = ordenPag.indexOf('aj'), iSec = ordenPag.indexOf('sec');
-  H.ok(iAj > 0 && iSec > iAj, 'el interruptor va ANTES del título «Personalizar registro»', ordenPag.slice(0, 6));
-  H.ok((await texto('#v-ajustes h1')) === 'Personalizar' && (await texto('#v-ajustes h2.sec')) === 'Personalizar registro', 'título «Personalizar» y debajo la sección «Personalizar registro»');
+  const iAj = ordenPag.indexOf('aj'), iNav = ordenPag.lastIndexOf('lista-nav');
+  H.ok(iNav >= 0 && iAj > iNav && iAj === ordenPag.length - 1, 'el interruptor va DESPUÉS de las filas de opciones, abajo del todo', ordenPag);
+  const filasNav = await page.$$eval('#v-ajustes .lista-nav .t', l => l.map(e => e.firstChild.textContent.trim()));
+  H.ok((await texto('#v-ajustes h1')) === 'Personalizar' && filasNav.join('|') === 'Aspecto de Hoy|Registro del día', 'título «Personalizar» y dos filas compactadas: «Aspecto de Hoy» y «Registro del día»', filasNav);
   const sw = await page.$('#v-ajustes [data-sw=sinFrases]');
   H.ok(await sw.getAttribute('role') === 'switch' && await sw.getAttribute('aria-checked') === 'false' && /Quitar frases orientativas/.test(await sw.getAttribute('aria-label')), 'el interruptor es role=switch, está apagado y tiene nombre para VoiceOver');
   await sw.click(); await esperar(250);

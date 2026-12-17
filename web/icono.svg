@@ -3,20 +3,14 @@
     <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ff7a85"/><stop offset=".45" stop-color="#e83e9c"/><stop offset="1" stop-color="#b255f2"/>
     </linearGradient>
-    <linearGradient id="ala1" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#ffd0e6"/><stop offset="1" stop-color="#fff4f9"/>
-    </linearGradient>
-    <linearGradient id="ala2" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff8cc6"/><stop offset="1" stop-color="#ffc4e0"/>
-    </linearGradient>
-    <linearGradient id="ala3" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff63b3"/><stop offset="1" stop-color="#ffa6d2"/>
-    </linearGradient>
+    <linearGradient id="ala1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffd0e6"/><stop offset="1" stop-color="#fff4f9"/></linearGradient>
+    <linearGradient id="ala2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff8cc6"/><stop offset="1" stop-color="#ffc4e0"/></linearGradient>
+    <linearGradient id="ala3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff63b3"/><stop offset="1" stop-color="#ffa6d2"/></linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#fondo)"/>
-  <path fill="url(#ala3)" d="M104 412C140 346 214 298 292 318c30 8 46 16 58 24-22 26-60 36-98 32-52-6-100 6-148 38z"/>
-  <path fill="url(#ala2)" d="M128 372c36-64 118-118 214-110 36 3 56 0 73-8-4 34-30 58-70 64-64 10-118 12-217 54z"/>
-  <path fill="url(#ala1)" d="M100 412C108 296 190 168 326 122c46-16 84-38 106-58 12 44 2 92-36 124-70 60-150 76-224 170-22 28-48 44-72 54z"/>
-  <path fill="#fff" d="M178 126l11 32 32 11-32 11-11 32-11-32-32-11 32-11z"/>
-  <path fill="#fff" opacity=".85" d="M124 200l6 17 17 6-17 6-6 17-6-17-17-6 17-6z"/>
+  <g transform="translate(256 256) scale(1.08) translate(-268.3968505859375 -238)">
+    <path fill="url(#ala3)" d="M104 412C140 346 214 298 292 318c30 8 46 16 58 24-22 26-60 36-98 32-52-6-100 6-148 38z"/>
+    <path fill="url(#ala2)" d="M128 372c36-64 118-118 214-110 36 3 56 0 73-8-4 34-30 58-70 64-64 10-118 12-217 54z"/>
+    <path fill="url(#ala1)" d="M100 412C108 296 190 168 326 122c46-16 84-38 106-58 12 44 2 92-36 124-70 60-150 76-224 170-22 28-48 44-72 54z"/>
+  </g>
 </svg>

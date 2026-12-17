@@ -4,6 +4,7 @@ const H = require('./h8.js');
   await h.arranque(); await h.siembra(H.cuatroCiclos());
   await h.tab('ajustes');
   await page.click('[data-ir=personalizar]'); await h.esperar(250);
+  await page.click('[data-arg="@registro"]'); await h.esperar(250);          // V10.5: la lista de categorías vive en la subpágina «Personalizar registro»
   const orden = () => page.$$eval('.lista-pers > li', e => e.map(x => x.dataset.id));
   const ordenGuardado = () => page.evaluate(() => (E.ajustes.personal || {}).ordenCats || null);
   const centro = async sel => { const b = await (await page.$(sel)).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b]; };
@@ -13,9 +14,9 @@ const H = require('./h8.js');
   const vis = await page.$$eval('.solo-lector', e => e.map(x => { const r = x.getBoundingClientRect(); return r.width * r.height; }));
   H.ok(vis.every(a => a <= 1), 'las flechas ↑↓ no ocupan sitio en pantalla', vis.slice(0, 3));
   await page.screenshot({ path: H.SHOT + 'c1-personalizar.png', fullPage: true });
-  // V10: arriba de la lista hay ahora el interruptor «Quitar frases orientativas»; después de la captura (que reinicia el scroll) se baja hasta el título «Personalizar registro»
+  // V10.5: la lista de categorías está en su propia subpágina (sin interruptor arriba): tras la captura (que reinicia el scroll) se vuelve arriba del todo
   // para que la lista quede donde estaba antes (si no, arrastrar la 3.ª fila hacia abajo llega al borde de la pantalla y se auto-desplaza).
-  await page.evaluate(() => document.querySelector('#v-ajustes h2.sec').scrollIntoView()); await h.esperar(100);
+  await page.evaluate(() => window.scrollTo(0, 0)); await h.esperar(100);
 
   // --- arrastrar por el asa (toque real) ---
   const filaAlto = await page.$eval('.lista-pers > li:nth-child(3)', e => e.getBoundingClientRect().height);
@@ -45,7 +46,7 @@ const H = require('./h8.js');
   await toque.fin(); await h.esperar(600);
   const o3 = await orden();
   H.ok(o3[3] === idL, 'pulsación larga y arrastre de una fila la mueve 2 arriba', [o2.slice(0, 7), o3.slice(0, 7)]);
-  H.ok((await page.$eval('#v-ajustes h1', e => e.textContent)) === 'Personalizar', 'la pulsación larga no entra en la categoría (sigue la página «Personalizar»)');
+  H.ok((await page.$eval('#v-ajustes h1', e => e.textContent)) === 'Registro del día', 'la pulsación larga no entra en la categoría (sigue la página «Registro del día»)');
   // --- deslizar rápido sobre una fila = scroll, no arrastre ---
   const bf2 = await (await page.$(`.lista-pers > li[data-id="${o3[6]}"]`)).boundingBox();
   await toque.deslizar(bf2.x + 40, bf2.y + bf2.height / 2, bf2.x + 40, bf2.y + bf2.height / 2 - 90, 6, 10); await h.esperar(400);
@@ -64,7 +65,7 @@ const H = require('./h8.js');
   H.ok((await orden())[9] === idK, 'el botón oculto ↓ (VoiceOver) también mueve');
   // tocar el nombre sigue entrando
   await page.click('.lista-pers > li:nth-child(2) .nombre'); await h.esperar(250);
-  H.ok(/^‹ Personalizar|Personalizar registro/.test(await page.$eval('.cab-pag .atras', e => e.textContent)), 'tocar el nombre entra en la categoría');
+  H.ok(/^‹ (Personalizar|Registro del día)/.test(await page.$eval('.cab-pag .atras', e => e.textContent)), 'tocar el nombre entra en la categoría');
   await page.click('[data-atras]'); await h.esperar(200);
 
   // --- chevron abierta/cerrada ---
@@ -125,6 +126,7 @@ const H = require('./h8.js');
   // categoría oculta pero con datos: se sigue viendo ese día; en un día sin datos desaparece
   await page.evaluate(() => E.registro.cerrar()).catch(() => {}); await h.esperar(200);
   await h.tab('ajustes'); await page.click('[data-ir=personalizar]').catch(() => {}); await h.esperar(250);
+  await page.click('[data-arg="@registro"]').catch(() => {}); await h.esperar(250);
   await page.click('.lista-pers > li[data-id="dolor"] [data-pv]'); await h.esperar(250);
   H.ok(await page.evaluate(() => (E.ajustes.personal.catsOcultas || []).includes('dolor')), 'ojo: Dolor queda oculta');
   await page.evaluate(f => E.registro.abrir(f), H.mas(-40)); await h.esperar(300);
