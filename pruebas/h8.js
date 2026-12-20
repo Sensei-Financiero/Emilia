@@ -28,6 +28,9 @@ async function iniciar(opts = {}) {
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch({ args: ['--no-sandbox'], timeout: 40000 });
   const ctx = await browser.newContext({ viewport: { width: opts.ancho || 390, height: opts.alto || 844 }, deviceScaleFactor: opts.dsf || 1, isMobile: true, hasTouch: true, locale: 'es-ES', acceptDownloads: true });
+  // V10.8: la pantalla de carga (#carga) tapa la app ~1,9 s al abrirla: las pruebas anteriores no están hechas para esperarla, así que se quita
+  // en cuanto carga el HTML. Las pruebas de la propia pantalla de carga la piden con { conCarga: true }.
+  if (!opts.conCarga) await ctx.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const c = document.getElementById('carga'); if (c) c.remove(); }); });
   const page = await ctx.newPage();
   const errores = [];
   page.on('pageerror', e => errores.push('pageerror: ' + e.message));

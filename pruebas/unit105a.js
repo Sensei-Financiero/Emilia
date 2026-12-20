@@ -7,13 +7,17 @@ const ok = (c, m, x) => { n++; if (!c) { fallos++; console.log('FALLO  ' + m, x 
 const cerca = (a, b, t = 1e-9) => Math.abs(a - b) < t;
 
 // ---------- (a) las opciones que se pueden elegir ----------
-ok(A.ESTILOS.join() === 'hoy,web,b1,b2,b3', 'hay 5 estilos de anillo: la de hoy, la de la web, B1, B2 y B3', A.ESTILOS);
+// V10.8: se quitó el estilo B3 (Plumas) de las opciones; su dibujo se conserva escondido
+ok(A.ESTILOS.join() === 'hoy,web,b1,b2', 'hay 4 estilos de anillo: la de hoy, la de la web, B1 y B2 (B3 Plumas ya no se ofrece)', A.ESTILOS);
+ok(A.ESTILOS_OCULTOS.join() === 'b3' && !A.ESTILOS.includes('b3'), 'B3 (Plumas) está en la lista de ocultos, no en la de opciones');
 ok(A.ESTILO_DEFECTO === 'b1', 'el estilo por defecto es B1 (cápsula fantasma)');
 ok(A.MARCADORES.join() === '1,2,3,4,5,6,7,8,9', 'hay 9 versiones del círculo del día actual');
 ok(A.MARCADOR_DEFECTO === 7, 'el círculo por defecto es la 7 (rosa + violeta)');
 ok(A.ESTILOS.every(k => A.NOMBRE_ESTILO[k] && A.AYUDA_ESTILO[k]), 'cada estilo tiene nombre y frase de ayuda');
 ok(A.MARCADORES.every(k => A.NOMBRE_MARCADOR[k]), 'cada círculo tiene nombre');
-ok(A.estiloValido('b3') === 'b3' && A.estiloValido('hoy') === 'hoy', 'un estilo de la lista se respeta');
+ok(A.estiloValido('b2') === 'b2' && A.estiloValido('hoy') === 'hoy', 'un estilo de la lista se respeta');
+ok(A.estiloValido('b3') === 'b1', 'un B3 guardado (de la V10.5) vuelve al estilo por defecto: ya no es una opción');
+ok(A.estiloValido('b3', true) === 'b3' && A.estiloValido('zzz', true) === 'b1', 'pidiéndolo expresamente, el estilo oculto B3 sigue siendo válido (el código se conserva)');
 ok(['', 'zzz', null, undefined, 7, '<script>'].every(x => A.estiloValido(x) === 'b1'), 'un estilo raro vuelve al de por defecto');
 ok(A.marcadorValido(3) === 3 && A.marcadorValido(9) === 9, 'un círculo de la lista se respeta');
 ok([0, 10, -1, '7', 'x', null, undefined, 3.5, NaN].every(x => A.marcadorValido(x) === 7), 'un círculo raro (0, 10, texto, decimales…) vuelve al 7');
@@ -118,18 +122,23 @@ for (const e of A.ESTILOS) for (const m of A.MARCADORES) {
   const s = A.svg(g, { estilo: e, marcador: m }, falsa);
   svgs[e + m] = s;
 }
-ok(Object.values(svgs).every(bienFormado), 'las 45 combinaciones (5 anillos × 9 círculos) son SVG bien cerrado', Object.keys(svgs).filter(k => !bienFormado(svgs[k])));
+// El estilo oculto B3 se dibuja pidiéndolo con oculto: true (así se comprueba que su código sigue vivo)
+const svgB3 = {};
+for (const m of A.MARCADORES) svgB3[m] = A.svg(g, { estilo: 'b3', oculto: true, marcador: m }, falsa);
+ok(Object.values(svgB3).every(s => bienFormado(s) && s.includes('data-estilo="b3"')), 'el estilo oculto B3 (Plumas) todavía se dibuja bien con oculto: true (9 círculos)');
+ok(A.svg(g, { estilo: 'b3', marcador: 7 }, falsa).includes('data-estilo="b1"'), 'sin oculto: true, pedir B3 dibuja B1 (el de por defecto)');
+ok(Object.values(svgs).every(bienFormado), 'las 36 combinaciones (4 anillos × 9 círculos) son SVG bien cerrado', Object.keys(svgs).filter(k => !bienFormado(svgs[k])));
 ok(Object.values(svgs).every(s => !/color-mix/.test(s) && !/https?:/.test(s) && !/<script|onload|onclick/i.test(s)), 'ningún dibujo usa color-mix de CSS (la mezcla es en JS), ni direcciones web, ni scripts');
 ok(A.ESTILOS.every(e => A.MARCADORES.every(m => (svgs[e + m].match(/class="marca" data-marca="/g) || []).length === 1 && svgs[e + m].includes(`data-marca="${m}"`))), 'cada dibujo lleva exactamente un círculo de hoy, el elegido');
 ok(A.ESTILOS.every(e => svgs[e + 7].includes(`data-estilo="${e}"`)), 'el dibujo lleva anotado su estilo (data-estilo)');
 ok(svgs.hoy1.includes('role="img"') && svgs.hoy1.includes('aria-label="Día 2 de un ciclo estimado de 28 días"'), 'el dibujo es una imagen con su etiqueta para VoiceOver');
 const cuenta = e => trazos(svgs[e + 7]);
 ok(cuenta('hoy') <= 12 && cuenta('web') <= 8, 'los estilos clásicos llevan pocos trazos (hoy ' + cuenta('hoy') + ', web ' + cuenta('web') + ')');
-ok(['b1', 'b2', 'b3'].every(e => cuenta(e) >= 40 && cuenta(e) <= 160), 'los estilos difuminados llevan entre 40 y 160 trazos (' + ['b1', 'b2', 'b3'].map(e => e + ' ' + cuenta(e)).join(', ') + ')');
+ok(['b1', 'b2'].every(e => cuenta(e) >= 40 && cuenta(e) <= 160), 'los estilos difuminados llevan entre 40 y 160 trazos (' + ['b1', 'b2'].map(e => e + ' ' + cuenta(e)).join(', ') + ')');
 ok(/class="arco-fondo"/.test(svgs.hoy7) && /class="arco-regla"/.test(svgs.hoy7) && /class="arco-fertil"/.test(svgs.hoy7) && (svgs.hoy7.match(/class="arco-ov"/g) || []).length === 5 && /class="punto-ov"/.test(svgs.hoy7), 'la de hoy es la de la V10: aro, regla, ventana, 5 días de nube con su opacidad y el puntito de la ovulación');
 const redondos = e => (svgs[e + 7].match(/stroke-linecap="round"/g) || []).length;
-ok(redondos('hoy') === 0 && redondos('web') === 3 && redondos('b1') === 2 && redondos('b2') === 1 && redondos('b3') === 1, 'bordes redondos: la de hoy ninguno · la web (regla + ventana + píldora de ovulación) tres, B1 (cápsula pálida + ventana) dos · B2 y B3 solo la ventana fértil', ['hoy', 'web', 'b1', 'b2', 'b3'].map(redondos));
-ok(!/punto-ov/.test(svgs.web7 + svgs.b17 + svgs.b27 + svgs.b37), 'los estilos redondos no llevan el puntito de la ovulación (el pico de la nube ya lo marca)');
+ok(redondos('hoy') === 0 && redondos('web') === 3 && redondos('b1') === 2 && redondos('b2') === 1, 'bordes redondos: la de hoy ninguno · la web (regla + ventana + píldora de ovulación) tres, B1 (cápsula pálida + ventana) dos · B2 solo la ventana fértil', ['hoy', 'web', 'b1', 'b2'].map(redondos));
+ok(!/punto-ov/.test(svgs.web7 + svgs.b17 + svgs.b27 + svgB3[7]), 'los estilos redondos no llevan el puntito de la ovulación (el pico de la nube ya lo marca)');
 ok(svgs.b17.includes('stroke:ACC@26/PISTA') && !svgs.b27.includes('stroke:ACC@26/PISTA'), 'B1 deja un rosa pálido (26 %) en los extremos; B2 se disuelve del todo');
 const sinFer = A.svg(A.geometria(pred({ diaCiclo: 2 }), { fertil: false }), { estilo: 'b1', marcador: 2 }, falsa);
 ok(!/FER/.test(sinFer) && !/FER/.test(A.svg(A.geometria(pred({ diaCiclo: 2 }), { fertil: false }), { estilo: 'web', marcador: 2 }, falsa)) && !/arco-fertil|arco-ov|punto-ov/.test(A.svg(A.geometria(pred({ diaCiclo: 2 }), { fertil: false }), { estilo: 'hoy', marcador: 2 }, falsa)), 'con «Mostrar ventana fértil» apagado no se dibuja nada violeta ni de ovulación');

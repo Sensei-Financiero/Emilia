@@ -1,4 +1,4 @@
-// V10.5 · el anillo de Hoy en pantalla: 5 estilos × 9 círculos del día, claro y oscuro, el difuminado de verdad (se mide el color píxel a píxel),
+// V10.5 · el anillo de Hoy en pantalla: 4 estilos (+ el B3 oculto, ver unit105a/browser108b) × 9 círculos del día, claro y oscuro, el difuminado de verdad (se mide el color píxel a píxel),
 // los colores calculados en JavaScript frente a los del CSS (color-mix), el retraso («Esperando regla», el anillo se estira 1 día) y el cambio de tema.
 // Navegador con iPhone simulado (Chromium: aquí no hay WebKit). Datos siempre inventados (fechas relativas a hoy).
 const H = require('./h8.js');
@@ -20,8 +20,8 @@ const H = require('./h8.js');
   const sinAjuste = await E_(`(async () => { const t = await BD.todosAjustes(); return { e: 'estiloAnillo' in t, m: 'marcaHoy' in t }; })()`);
   H.ok(!sinAjuste.e && !sinAjuste.m, 'y no hay nada guardado: los valores por defecto no ensucian la base de datos hasta que eliges algo', sinAjuste);
 
-  // =============== 2) la matriz: 5 estilos × 9 círculos, en 5 momentos del ciclo ===============
-  console.log('\n--- 2) 5 anillos × 9 círculos × (día 2, 12, 15, día previsto y retraso)');
+  // =============== 2) la matriz: 4 estilos × 9 círculos, en 5 momentos del ciclo ===============
+  console.log('\n--- 2) 4 anillos × 9 círculos × (día 2, 12, 15, día previsto y retraso)');
   // Todo dentro de la página: se cambia el ajuste en memoria, se repinta y se miran las propiedades del SVG de cada combinación.
   const matriz = `(() => {
     const fallos = [], detalle = {};
@@ -50,11 +50,11 @@ const H = require('./h8.js');
   for (const [nombre, d] of momentos) {
     await h.siembra(dia(d), AJ);
     const r = await E_(matriz);
-    H.ok(r.fallos.length === 0, `${nombre}: las 45 combinaciones se dibujan bien (estilo y círculo en el SVG, tamaño, sin ids repetidos ni NaN)`, r.fallos.slice(0, 6));
+    H.ok(r.fallos.length === 0, `${nombre}: las 36 combinaciones se dibujan bien (estilo y círculo en el SVG, tamaño, sin ids repetidos ni NaN)`, r.fallos.slice(0, 6));
     if (d === 12) {
       const t = r.detalle;
       console.log('       trazos por estilo con el círculo 7 (día 12): ' + JSON.stringify(t));
-      H.ok(t.hoy < 20 && t.web < 20 && t.b1 > 40 && t.b2 > 40 && t.b3 > 40 && Math.max(t.b1, t.b2, t.b3) < 220, 'la de hoy y la de la web son sencillas (<20 trazos) y B1, B2 y B3 llevan entre 40 y 220 trozos de color', t);
+      H.ok(t.hoy < 20 && t.web < 20 && t.b1 > 40 && t.b2 > 40 && Math.max(t.b1, t.b2) < 220, 'la de hoy y la de la web son sencillas (<20 trazos) y B1 y B2 llevan entre 40 y 220 trozos de color', t);
     }
   }
   H.ok(!h.errores.length, 'sin errores de consola en toda la matriz', h.errores);
@@ -66,7 +66,7 @@ const H = require('./h8.js');
   const oscuro = await E_(`getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()`);
   H.ok(oscuro === '#1c1217', 'el navegador está en oscuro (--bg #1c1217)', oscuro);
   const rd = await E_(matriz);
-  H.ok(rd.fallos.length === 0, 'modo oscuro: las 45 combinaciones se dibujan bien', rd.fallos.slice(0, 6));
+  H.ok(rd.fallos.length === 0, 'modo oscuro: las 36 combinaciones se dibujan bien', rd.fallos.slice(0, 6));
   await page.emulateMedia({ colorScheme: 'light' }); await esperar(150);
 
   // =============== 4) cambio de tema con la app abierta: el anillo toma los colores nuevos sin recargar ===============
@@ -140,9 +140,9 @@ const H = require('./h8.js');
   const baja = (t, de, hasta, tol) => { for (let i = Math.round(de / 0.05); i < Math.round(hasta / 0.05); i++) if (t[i + 1] > t[i] + tol) return false; return true; };
   await h.siembra(dia(12), AJ);
   const perf = {};
-  for (const e of ['b1', 'b2', 'b3']) perf[e] = await perfil(e);
+  for (const e of ['b1', 'b2']) perf[e] = await perfil(e);
   console.log(`       regla de ${perf.b2.dur} días, sube en ${perf.b2.a} y duda ±${perf.b2.h}; t cada medio día (B2): ` + perf.b2.t.filter((_, i) => i % 10 === 9).join(' '));
-  for (const e of ['b1', 'b2', 'b3']) {
+  for (const e of ['b1', 'b2']) {
     const { t, a, dur, h: dh } = perf[e];
     const x = v => t[Math.round(v / 0.05) - 1];
     H.ok(sube(t, 0.05, a, 0.04), `${e.toUpperCase()}: durante los primeros ${a} días el color SUBE sin dientes de sierra ni rayas`);
@@ -154,7 +154,6 @@ const H = require('./h8.js');
   H.ok(maxSalto(perf.b2.t.slice(0, 140)) <= 0.16, `B2 (todo se disuelve): ningún salto de color entre muestras vecinas mayor de 16 % (máx. ${Math.round(maxSalto(perf.b2.t.slice(0, 140)) * 100)} %)`);
   H.ok(perf.b2.t[0] < 0.2, 'B2 empieza casi vacía (nace del aro): ' + Math.round(perf.b2.t[0] * 100) + ' %', perf.b2.t[0]);
   H.ok(perf.b1.t[0] > 0.18 && perf.b1.t[0] < 0.5, 'B1 empieza con el rosa pálido de la cápsula fantasma (~26 %): ' + Math.round(perf.b1.t[0] * 100) + ' %', perf.b1.t[0]);
-  H.ok(perf.b3.t[0] > 0.05 && perf.b3.t[0] < 0.3, 'B3 (plumas) empieza con un rastro suave (~14 %): ' + Math.round(perf.b3.t[0] * 100) + ' %', perf.b3.t[0]);
 
   // =============== 7) retraso en pantalla ===============
   console.log('\n--- 7) retraso: el anillo se estira un día y el texto dice «Esperando regla»');
@@ -202,7 +201,7 @@ const H = require('./h8.js');
   H.ok(cal.anillos === 0 && cal.celdas > 25, 'el calendario no usa el anillo (sigue como en la V10)', cal);
   await h.tab('hoy');
   await page.setViewportSize({ width: 320, height: 640 }); await esperar(300);
-  for (const e of ['hoy', 'web', 'b1', 'b2', 'b3']) {
+  for (const e of ['hoy', 'web', 'b1', 'b2']) {
     await E_(`E.ajustes.estiloAnillo = '${e}'; E.pintar();`);
     const m = await page.evaluate(() => { const r = document.querySelector('#v-hoy .anillo svg').getBoundingClientRect(); return { w: Math.round(r.width), x1: Math.round(r.right), scroll: document.documentElement.scrollWidth }; });
     H.ok(m.x1 <= 320 && m.scroll <= 320, `320 px, estilo ${e}: el anillo (${m.w} px) cabe y no hay desplazamiento lateral`, m);
