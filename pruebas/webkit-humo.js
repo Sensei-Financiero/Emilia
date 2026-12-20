@@ -2,7 +2,7 @@
 const { webkit } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const { RAIZ } = require('./entorno.js');
-const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const servidor = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]); if (p === '/') p = '/index.html';
   fs.readFile(path.join(RAIZ, p), (e, d) => {

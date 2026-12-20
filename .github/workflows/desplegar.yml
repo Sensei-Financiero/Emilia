@@ -54,4 +54,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Descargar la web publicada y compararla con la versión activa
-        run: node herramientas/comparar-publicado.js https://sensei-rpg.github.io/Emilia/
+        run: node herramientas/comparar-publicado.js https://sensei-financiero.github.io/Emilia/

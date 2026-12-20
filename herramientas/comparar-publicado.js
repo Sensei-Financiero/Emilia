@@ -1,5 +1,5 @@
 // Comprueba que lo que hay PUBLICADO en internet es idéntico (byte a byte) a la versión activa.
-//   node herramientas/comparar-publicado.js https://sensei-rpg.github.io/Emilia/ [--reintentos=N]
+//   node herramientas/comparar-publicado.js https://sensei-financiero.github.io/Emilia/ [--reintentos=N]
 // Compara la huella SHA-256 de cada archivo. Reintenta porque GitHub tarda unos segundos en propagar.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const C = require('./comun.js');

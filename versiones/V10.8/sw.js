@@ -4,7 +4,7 @@
 
 // Cada vez que cambies cualquier archivo de la app, sube este número (v7, v8...)
 // para que el iPhone descargue la versión nueva. ("Buscar actualización" en Ajustes lee este número.)
-const CACHE = 'emilia-v10.8';
+const CACHE = 'emilia-v10.8.1';
 
 // Si un archivo de esta lista no existe, la instalación entera falla: revisa que no falte ni sobre ninguno.
 const ARCHIVOS = [
@@ -43,6 +43,9 @@ const ARCHIVOS = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
+  // V10.8.1: la firma de «Acerca de» (el logo 97 con sus colores, claro y oscuro). Estas SÍ se guardan en la caché (50 KB cada una).
+  './firma-color.svg',
+  './firma-oscuro.svg',
   // V10.8: imágenes de arranque del iPhone. Van en esta lista para que se publiquen y para que los guardianes comprueben que existen,
   // pero NO se guardan en la caché (ver «install» más abajo): el iPhone las pide él solo al añadir Emilia a la pantalla de inicio.
   './arranque-1320x2868.png',

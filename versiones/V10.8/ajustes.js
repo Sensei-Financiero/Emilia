@@ -11,10 +11,25 @@
   const { $, esc, nDias } = E;
   const raiz = $('v-ajustes');
   const P = E.paginas;
-  const VERSION_NUM = 10.8, VERSION = 'Emilia ' + VERSION_NUM;   // no es un entero (sw.js lleva 'emilia-v10.8'); la comparación de «Buscar actualización» ya lo admite desde la V10.5
-  // V10.8 · Acerca de: aquí se ponen los datos de contacto. Vacíos, la página no los enseña. Cuando Yan los tenga, basta con escribirlos entre las comillas
-  // (el correo se vuelve un enlace que abre la app de Correo; la descripción sale como una frase más debajo del agradecimiento).
-  const CONTACTO = { correo: '', descripcion: '' };
+  const VERSION_NUM = 10.8, VERSION = 'Emilia ' + VERSION_NUM;   // no es un entero (sw.js lleva 'emilia-v10.8.1'); la comparación de «Buscar actualización» ya lo admite desde la V10.5
+  // V10.8 · Acerca de: el correo de contacto se pone aquí. Vacío, no sale ningún enlace. Cuando Yan lo tenga, basta con escribirlo entre las comillas
+  // (se vuelve un enlace que abre la app de Correo, justo debajo del primer párrafo).
+  const CONTACTO = { correo: '' };
+  // V10.8.1 · El texto de «Acerca de» (lo escribió Yan). Cada bloque es un título pequeño y sus párrafos; cada párrafo es una cadena.
+  // Para cambiar el texto no hay que tocar nada más: se pinta recorriendo esta lista (y cada párrafo se «escapa»: nunca puede meter código en la página).
+  const TEXTO_ACERCA = [
+    { titulo: 'Gracias', p: [
+      'Gracias por usar Emilia. Este proyecto nació como un regalo para mi novia, y muchas de las funciones que hay aquí existen gracias a ella. Si ves que hace falta alguna mejora, escríbeme al correo y haré todo lo que pueda.'
+    ] },
+    { titulo: '¿Por qué Emilia?', p: [
+      'Pues porque, al ver el «Para ti» de mi novia y los anuncios que le salían, quise investigar. Al hacerlo me di cuenta de que los datos sensibles que vendían las aplicaciones de regla se utilizaban para recomendar un contenido u otro con el fin de generar inseguridades en los momentos más delicados y lograr vender productos o servicios; en algunos casos, a precios más altos solo por la fase del ciclo en la que se encontraba, e incluso llegando a generar dependencia de cierto contenido al presentarlo en las partes más críticas del ciclo.',
+      'Emilia tiene como propósito hacer ver que una persona, con tiempo y dedicación, es capaz de derrocar una enorme industria que tiene como cimientos la venta de los datos más vulnerables de sus usuarias, algo con lo que no estoy muy de acuerdo.'
+    ] },
+    { titulo: 'Si quieres apoyarme', p: [
+      'Te agradecería que comentaras sobre esta app para que pueda llegar a más personas y, si cabe en tu corazón, que nos invitaras (a mí y a la parienta) a unas pipas o a una cena. Acepto donaciones y propuestas de mejora.',
+      'Gracias, y que tengas un excelente día.'
+    ] }
+  ];
   const ORDEN = ['ciclo', 'modos', 'personalizar', 'recordatorios', 'informe', 'calculo', 'copia', 'datos', 'acerca'];   // orden de las filas del índice
   let ruta = [];                                                                  // pila de páginas abiertas
 
@@ -208,18 +223,17 @@
     titulo: 'Acerca de',
     resumen: () => VERSION,
     html: () => {
-      const contacto = [
-        CONTACTO.descripcion ? `<p>${esc(CONTACTO.descripcion)}</p>` : '',
-        CONTACTO.correo ? `<p>Escríbeme a <a href="mailto:${esc(CONTACTO.correo)}">${esc(CONTACTO.correo)}</a>.</p>` : ''
-      ].join('');
+      // El texto de Yan, en bloques con su título. El correo (si lo hay) va debajo del primer bloque.
+      const correo = CONTACTO.correo ? `<p>Escríbeme a <a href="mailto:${esc(CONTACTO.correo)}">${esc(CONTACTO.correo)}</a>.</p>` : '';
+      const texto = TEXTO_ACERCA.map((b, i) => `<h2 class="sec">${esc(b.titulo)}</h2>
+      <div class="bloque acerca-texto">${b.p.map(t => `<p>${esc(t)}</p>`).join('')}${i === 0 ? correo : ''}</div>`).join('\n      ');
       return `<div class="bloque"><div class="t">${VERSION}</div>
         <p class="peq" style="margin:0">App privada para llevar tu ciclo. Sin cuentas, sin servidores: todo se queda en este iPhone.</p></div>
       <button class="btn" data-acc="buscar" style="width:100%">Buscar actualización</button>
       <p id="ac-estado" role="status" class="peq" style="margin-top:10px">${esc(estadoAct.texto)}</p>
       <button class="btn prim" data-acc="actualizar" style="width:100%" ${estadoAct.hayNueva ? '' : 'hidden'}>Actualizar ahora</button>
-      <h2 class="sec">Gracias</h2>
-      <div class="bloque"><p style="margin:0 0 8px">Gracias por usar Emilia. Si se te ocurre cualquier mejora, cuéntamela.</p>${contacto}</div>
-      <div class="firma-placa" role="img" aria-label="Escipión Apps, by Sensei-Financiero"><svg class="pm-firma" viewBox="0 0 860 310" focusable="false" aria-hidden="true"><use href="#i-firma"/></svg></div>
+      ${texto}
+      <div class="firma-acerca" role="img" aria-label="Escipión Apps, by Sensei-Financiero"><img class="firma-claro" src="firma-color.svg" alt="" width="860" height="310"><img class="firma-oscuro" src="firma-oscuro.svg" alt="" width="860" height="310"></div>
       <h2 class="sec">Tu privacidad</h2>
       <div class="bloque"><p class="peq" style="margin:0">Lo que anotas se guarda solo en este iPhone. Emilia no tiene cuentas, no usa servidores (ni propios ni de otros) y no envía nada a ningún sitio. Las copias de seguridad son archivos que guardas tú.</p></div>
       <h2 class="sec">Novedades de la ${VERSION_NUM}</h2>

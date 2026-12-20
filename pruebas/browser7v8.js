@@ -24,6 +24,8 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 let modoDialogo = 'accept', ultimoDialogo = '';
 // V9: el número de versión se lee de la propia app que se prueba (ajustes.js), en vez de escribirlo a mano en cada aserción
 const NUM = +(/VERSION_NUM = (\d+(?:\.\d+)?)/.exec(fs.readFileSync(path.join(root, 'ajustes.js'), 'utf8')) || [])[1];
+// V10.8.1: el nombre de la caché ya no es solo «emilia-v» + número (ahora «emilia-v10.8.1»): se lee tal cual de sw.js
+const CACHE_SW = (/const CACHE = '([^']+)'/.exec(fs.readFileSync(path.join(root, 'sw.js'), 'utf8')) || [])[1];
 
 (async () => {
   await new Promise(r => server.listen(8766, r));
@@ -838,9 +840,9 @@ const NUM = +(/VERSION_NUM = (\d+(?:\.\d+)?)/.exec(fs.readFileSync(path.join(roo
   console.log('\n--- 15) Sin conexión y service worker');
   await siembra(cuatroCiclos());
   await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForSelector('#v-hoy .anillo'); await esperar(500);
-  const cache = await page.evaluate(async n => { const ks = await caches.keys(); const c = await caches.open(n); return { ks, urls: (await c.keys()).map(r => new URL(r.url).pathname) }; }, 'emilia-v' + NUM);
-  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/aviso.js', '/ovulacion.js', '/probabilidad.js', '/anillo.js', '/deslizar.js', '/ui.js', '/huevo.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/aspecto.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
-  ok(cache.ks.join() === 'emilia-v' + NUM, 'solo existe la caché emilia-v' + NUM + ' (las antiguas se borran)', cache.ks);
+  const cache = await page.evaluate(async n => { const ks = await caches.keys(); const c = await caches.open(n); return { ks, urls: (await c.keys()).map(r => new URL(r.url).pathname) }; }, CACHE_SW);
+  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/aviso.js', '/ovulacion.js', '/probabilidad.js', '/anillo.js', '/deslizar.js', '/ui.js', '/huevo.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/aspecto.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/firma-color.svg', '/firma-oscuro.svg'];
+  ok(cache.ks.join() === CACHE_SW, 'solo existe la caché ' + CACHE_SW + ' (las antiguas se borran)', cache.ks);
   ok(esperados.every(u => cache.urls.includes(u)) && cache.urls.length === esperados.length, `la caché contiene los ${esperados.length} archivos de la app`, cache.urls);
   const htmlScripts = await page.$$eval('script[src]', s => s.map(x => '/' + x.getAttribute('src')));
   ok(htmlScripts.every(u => cache.urls.includes(u)) && htmlScripts.length === 29, 'los 29 <script> del HTML están todos en la caché', htmlScripts);
