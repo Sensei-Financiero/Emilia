@@ -475,8 +475,20 @@
   .anillo-prob { margin-top: 6px; font-size: 13px; color: var(--mut); }
   .peq-etq { margin-left: 2px; padding: 1px 9px; font-size: 13px; }
   .anillo-fecha { font-size: 13px; color: var(--mut); margin-top: 2px; }
-  .firma-placa { display: flex; justify-content: center; margin: 14px 0 0; padding: 18px 14px; border-radius: 18px; background: linear-gradient(135deg, #ff7a85 0%, #e83e9c 45%, #b255f2 100%); }
-  .firma-placa .pm-firma { width: min(300px, 100%); }
+  /* La firma de «Acerca de» (V10.8.1): el logo 97 con SUS colores (rosa y violeta del jinete de Masinisa), sin placa detrás.
+     Son dos archivos SVG que se usan con <img> (firma-color.svg para el modo claro y firma-oscuro.svg para el oscuro, que tiene las letras claras):
+     así Safari no tiene que reutilizar un dibujo con máscaras. Solo se ve uno, según el tema (los mismos tres casos que las variables de arriba). */
+  .firma-acerca { margin: 18px 0 6px; }
+  .firma-acerca img { display: block; margin: 0 auto; width: min(320px, 100%); height: auto; aspect-ratio: 860 / 310; }
+  .firma-acerca img.firma-oscuro { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema="claro"]) .firma-acerca img.firma-claro { display: none; }
+    :root:not([data-tema="claro"]) .firma-acerca img.firma-oscuro { display: block; }
+  }
+  :root[data-tema="oscuro"] .firma-acerca img.firma-claro { display: none; }
+  :root[data-tema="oscuro"] .firma-acerca img.firma-oscuro { display: block; }
+  .acerca-texto p { margin: 0 0 10px; line-height: 1.45; font-size: 15.5px; }
+  .acerca-texto p:last-child { margin-bottom: 0; }
   .novedades { margin: 0 0 4px; padding-left: 20px; font-size: 15px; }
   .novedades li { margin: 0 0 6px; }
   .powered { margin: 22px 0 4px; text-align: center; color: var(--mut); font-size: 14px; letter-spacing: .02em; }

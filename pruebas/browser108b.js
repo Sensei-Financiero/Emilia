@@ -215,21 +215,45 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
   // =============== 4) Acerca de ===============
   console.log('\n--- 4) Acerca de');
-  await h.tab('ajustes'); await h.tab('ajustes'); await page.click('#v-ajustes [data-ir=acerca]'); await esperar(200);
+  await h.tab('ajustes'); await h.tab('ajustes'); await page.click('#v-ajustes [data-ir=acerca]'); await esperar(300);
   const ac = await texto('#v-ajustes');
   H.ok(ac.includes('Emilia 10.8'), 'dice «Emilia 10.8»');
-  H.ok(/Gracias por usar Emilia\. Si se te ocurre cualquier mejora, cuéntamela\./.test(ac), 'mensaje provisional: «Gracias por usar Emilia. Si se te ocurre cualquier mejora, cuéntamela.»');
+  const bloques = await page.$$eval('#v-ajustes h2.sec', l => l.map(h => h.textContent));
+  H.ok(bloques.slice(0, 3).join('|') === 'Gracias|¿Por qué Emilia?|Si quieres apoyarme', 'el texto de Yan va en tres bloques con título: Gracias, ¿Por qué Emilia? y Si quieres apoyarme', bloques);
+  const parrafos = await page.$$eval('#v-ajustes .acerca-texto p', l => l.map(p => p.textContent));
+  H.ok(parrafos.length === 5 && parrafos.every(p => p.length > 30), 'en 5 párrafos (1 + 2 + 2), no en un bloque de texto seguido', parrafos.map(p => p.length));
+  H.ok(parrafos[0].startsWith('Gracias por usar Emilia. Este proyecto nació como un regalo para mi novia') && /haré todo lo que pueda\.$/.test(parrafos[0]), 'primer párrafo: «Gracias por usar Emilia. Este proyecto nació como un regalo para mi novia…» (con tildes)', parrafos[0]);
+  H.ok(/«Para ti»/.test(parrafos[1]) && /más delicados/.test(parrafos[1]) && /críticas/.test(parrafos[1]) && /propósito/.test(parrafos[2]) && /dedicación/.test(parrafos[2]) && /pipas o a una cena/.test(parrafos[3]) && /excelente día/.test(parrafos[4]), 'ortografía corregida: «Para ti», más, críticas, propósito, dedicación, día…', parrafos);
+  const faltas = [/\baqui\b/, /\bhare\b/, /\bescribeme\b/, /dedicacion/, /proposito/, /\bmas\b/, /\bdia\b/, /Por Que/, /\bsalian\b/, /\bvendian\b/, /\bagradeceria\b/, /\bcriticas\b/];
+  H.ok(!faltas.some(r => r.test(parrafos.join(' '))), 'no queda ninguna de las faltas del texto original (aqui, hare, escribeme, dedicacion, proposito, mas, dia…)', faltas.filter(r => r.test(parrafos.join(' '))).map(String));
+  H.ok(!/Si se te ocurre cualquier mejora, cuéntamela/.test(ac), 'la frase provisional de la V10.8 ya no está');
   H.ok((await page.$$('#v-ajustes a[href]')).length === 0, 'sin enlaces mientras el correo de contacto esté vacío (no hay ningún enlace roto ni a ningún sitio de internet)');
   H.ok(/Powered by Claude/.test(ac) && (await texto('#v-ajustes .powered')) === 'Powered by Claude', 'lleva «Powered by Claude» (último elemento de la página)');
   H.ok(/Tu privacidad/.test(ac) && /no envía nada a ningún sitio/.test(ac), 'lleva el bloque «Tu privacidad»');
   H.ok(/Novedades de la 10\.8/.test(ac) && (await page.$$('#v-ajustes .novedades li')).length === 4, 'lleva «Novedades de la 10.8» con 4 puntos');
-  const placa = await page.$eval('#v-ajustes .firma-placa', p => { const r = p.getBoundingClientRect(), b = p.querySelector('use').getBBox(); return { w: Math.round(r.width), h: Math.round(r.height), bw: Math.round(b.width), bh: Math.round(b.height), aria: p.getAttribute('aria-label'), role: p.getAttribute('role') }; });
-  H.ok(placa.w > 250 && placa.h > 80 && placa.bw > 300 && placa.aria === 'Escipión Apps, by Sensei-Financiero' && placa.role === 'img', 'la placa con la firma «Escipión Apps, by Sensei-Financiero» se dibuja con tamaño real y VoiceOver la lee', placa);
+  // la firma: el logo 97 con sus colores (sin placa), una imagen para el modo claro y otra para el oscuro
+  const firma = () => page.evaluate(() => {
+    const f = document.querySelector('#v-ajustes .firma-acerca'), c = f.querySelector('img.firma-claro'), o = f.querySelector('img.firma-oscuro');
+    const vis = i => { const r = i.getBoundingClientRect(); return getComputedStyle(i).display !== 'none' && r.width > 0; };
+    return { aria: f.getAttribute('aria-label'), role: f.getAttribute('role'), alts: [c.alt, o.alt], claro: vis(c), oscuro: vis(o), cw: c.naturalWidth, ow: o.naturalWidth, ancho: Math.round((vis(c) ? c : o).getBoundingClientRect().width), fondo: getComputedStyle(f).backgroundImage };
+  });
+  let fm = await firma();
+  H.ok(fm.claro && !fm.oscuro && fm.cw === 860 && fm.ow === 860 && fm.ancho > 250 && fm.aria === 'Escipión Apps, by Sensei-Financiero' && fm.role === 'img' && fm.alts.join('') === '' && fm.fondo === 'none', 'firma en modo claro: se ve el logo 97 de colores (firma-color.svg, sin placa de fondo), carga entero (860 px) y VoiceOver lee «Escipión Apps, by Sensei-Financiero» una sola vez', fm);
+  await page.emulateMedia({ colorScheme: 'dark' }); await esperar(150);
+  fm = await firma();
+  H.ok(!fm.claro && fm.oscuro, 'en modo oscuro (del iPhone) se cambia a firma-oscuro.svg (las letras claras)', fm);
+  await page.emulateMedia({ colorScheme: 'light' }); await E_(`document.documentElement.dataset.tema = 'oscuro'`); await esperar(100);
+  fm = await firma();
+  H.ok(!fm.claro && fm.oscuro, 'con el tema «oscuro» forzado en Ajustes (aunque el iPhone esté en claro) también sale la oscura', fm);
+  await page.emulateMedia({ colorScheme: 'dark' }); await E_(`document.documentElement.dataset.tema = 'claro'`); await esperar(100);
+  fm = await firma();
+  H.ok(fm.claro && !fm.oscuro, 'con el tema «claro» forzado (aunque el iPhone esté en oscuro) sale la de colores', fm);
+  await page.emulateMedia({ colorScheme: 'light' }); await E_(`document.documentElement.removeAttribute('data-tema')`); await esperar(100);
   H.ok((await page.$$('#v-ajustes [data-acc=buscar]')).length === 1, 'sigue el botón «Buscar actualización»');
-  await page.screenshot({ path: H.SHOT + '108-acerca.png', fullPage: true });
+  await page.screenshot({ path: H.SHOT + '108-acerca.png' });
   // —— accesibilidad
   const axe = async () => { await page.evaluate(AXE); return page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'] } })).violations.map(v => ({ id: v.id, nodos: v.nodes.map(n => n.target.join(' ')).slice(0, 4) }))); };
-  const NUEVO = /prob-hoy|anillo-prob|anillo-fecha|peq-etq|etq|firma|powered|novedades|ala-cab|regalo|#carga|pm-/;
+  const NUEVO = /prob-hoy|anillo-prob|anillo-fecha|peq-etq|etq|firma|powered|novedades|acerca-texto|ala-cab|regalo|#carga|pm-/;
   console.log('\n--- 5) accesibilidad con axe-core (solo lo nuevo)');
   for (const esquema of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: esquema }); await esperar(250);
