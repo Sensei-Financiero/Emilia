@@ -213,7 +213,7 @@ const NUM = +(/VERSION_NUM = (\d+(?:\.\d+)?)/.exec(fs.readFileSync(path.join(roo
   await page.evaluate(() => { E.ajustes.estiloAnillo = 'hoy'; E.pintar(); });
   ok(await page.$('#v-hoy .arco-regla') !== null && await page.$('#v-hoy .arco-fertil') !== null && await page.$('#v-hoy .punto-ov') !== null && await page.$('#v-hoy .marca[data-marca="7"]') !== null, 'anillo (estilo «la de hoy»): arco de regla, arco fértil, punto de ovulación y círculo del día');
   await page.evaluate(() => { E.ajustes.estiloAnillo = 'b1'; E.pintar(); });
-  ok((await txt('#v-hoy .etq')) === 'máxima', 'probabilidad de embarazo hoy (ovulación): "máxima"', await page.$('#v-hoy .etq') && await txt('#v-hoy .etq'));
+  ok((await txt('#v-hoy .etq')) === 'Máxima', 'probabilidad de embarazo hoy (ovulación): "Máxima"', await page.$('#v-hoy .etq') && await txt('#v-hoy .etq'));
   ok((await page.$$('#v-hoy .semana .dia')).length === 7, 'tira semanal con 7 días');
   ok(await page.$eval('#v-hoy .semana .col:nth-child(4) .dia', e => e.classList.contains('hoy')), 'el día de hoy está en el centro de la tira');
   const dsem = await page.$$eval('#v-hoy .semana .dsem', s => s.map(x => x.textContent).join(''));
@@ -256,12 +256,12 @@ const NUM = +(/VERSION_NUM = (\d+(?:\.\d+)?)/.exec(fs.readFileSync(path.join(roo
   await tab('calendario');
   ok((await page.$$('#v-calendario .dia.fertil, #v-calendario .dia.ovulacion')).length === 0, 'ventana fértil oculta: calendario sin días fértiles');
   ok(!(await txt('#v-calendario .leyenda')).includes('fértil'), 'ventana fértil oculta: leyenda sin "fértil"');
-  // probabilidad "alta" y nada fuera de la ventana
+  // probabilidad "Alta"; fuera de la ventana (V10.8) sale "Baja" en vez de nada
   await siembra([...reglaDe(-11 - 84), ...reglaDe(-11 - 56), ...reglaDe(-11 - 28), ...reglaDe(-11)]);   // hoy = día 12: ovulación -3 -> dentro de la ventana pero antes de los 3 días de máxima
   const prob13 = await page.$('#v-hoy .etq') && await txt('#v-hoy .etq');
-  ok(prob13 === 'alta', 'día 12 (3 días antes de ovular): "alta"', prob13);
+  ok(prob13 === 'Alta', 'día 12 (3 días antes de ovular): "Alta"', prob13);
   await siembra([...reglaDe(-3 - 84), ...reglaDe(-3 - 56), ...reglaDe(-3 - 28), ...reglaDe(-3)]);
-  ok(await page.$('#v-hoy .etq') === null, 'fuera de la ventana fértil no hay etiqueta de probabilidad (ni "baja")');
+  ok(await page.$('#v-hoy .etq') !== null && (await txt('#v-hoy .etq')) === 'Baja', 'V10.8: fuera de la ventana fértil la probabilidad sale todos los días: "Baja"');
 
   // ================= 6) ANÁLISIS =================
   console.log('\n--- 6) Análisis');
@@ -839,11 +839,11 @@ const NUM = +(/VERSION_NUM = (\d+(?:\.\d+)?)/.exec(fs.readFileSync(path.join(roo
   await siembra(cuatroCiclos());
   await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForSelector('#v-hoy .anillo'); await esperar(500);
   const cache = await page.evaluate(async n => { const ks = await caches.keys(); const c = await caches.open(n); return { ks, urls: (await c.keys()).map(r => new URL(r.url).pathname) }; }, 'emilia-v' + NUM);
-  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/aviso.js', '/ovulacion.js', '/anillo.js', '/ui.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/aspecto.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+  const esperados = ['/', '/index.html', '/db.js', '/campos.js', '/cripto.js', '/prediccion.js', '/fase.js', '/aviso.js', '/ovulacion.js', '/probabilidad.js', '/anillo.js', '/deslizar.js', '/ui.js', '/huevo.js', '/registro.js', '/reglas.js', '/gestos.js', '/arrastrar.js', '/calendario.js', '/hoy.js', '/analisis.js', '/aspecto.js', '/personalizar.js', '/calculo.js', '/recordatorios.js', '/pdf.js', '/informe.js', '/copia.js', '/exportar.js', '/ajustes.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
   ok(cache.ks.join() === 'emilia-v' + NUM, 'solo existe la caché emilia-v' + NUM + ' (las antiguas se borran)', cache.ks);
   ok(esperados.every(u => cache.urls.includes(u)) && cache.urls.length === esperados.length, `la caché contiene los ${esperados.length} archivos de la app`, cache.urls);
   const htmlScripts = await page.$$eval('script[src]', s => s.map(x => '/' + x.getAttribute('src')));
-  ok(htmlScripts.every(u => cache.urls.includes(u)) && htmlScripts.length === 26, 'los 26 <script> del HTML están todos en la caché', htmlScripts);
+  ok(htmlScripts.every(u => cache.urls.includes(u)) && htmlScripts.length === 29, 'los 29 <script> del HTML están todos en la caché', htmlScripts);
   const swTxt = fs.readFileSync(root + '/sw.js', 'utf8');
   const listaSw = [...swTxt.matchAll(/'\.\/([^']*)'/g)].map(m => m[1]);
   ok(new Set(listaSw).size === listaSw.length, 'sw.js: ningún archivo repetido en la lista', listaSw);
