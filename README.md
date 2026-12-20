@@ -3,7 +3,7 @@
 Seguimiento del ciclo **privado y local**: sin cuenta, sin servidor y sin que ningún dato salga del dispositivo.
 Es una PWA (web instalable) de uso personal, escrita en HTML + CSS + JavaScript puro, sin librerías.
 
-Web publicada: https://sensei-financiero.github.io/Emilia/
+Web publicada: https://sensei-rpg.github.io/Emilia/
 
 ## Cómo está ordenado este repositorio
 
